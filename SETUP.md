@@ -90,6 +90,20 @@ De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen e
 3. Staff kan alleen kijken en niets aanpassen. Dat wordt in de database afgedwongen.
 4. Voer ook `supabase-onderdeel11.sql` uit. De knop **Testmeldingen naar Discord** in **Beheer > Overzicht** stuurt dan een voorbeeld van elke soort melding.
 
+## 1j. Gokken uit het Discord-kanaal detective (onderdeel 13)
+Mensen typen in het kanaal detective de namen van wie volgens hen corrupted is (maximaal 20). Per persoon telt zijn laatste bericht waar namen in staan. Alleen Minecraft-namen en namen van geaccepteerde aanmeldingen worden herkend.
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel13.sql` uit.
+2. https://discord.com/developers/applications > **New Application** (bijvoorbeeld "Creator Corrupt Detective").
+3. **Bot**: zet **Message Content Intent** aan en klik op **Save Changes**. Klik op **Reset Token** en kopieer de token.
+4. **OAuth2 > URL Generator**: vink `bot` aan, en daaronder **View Channels** en **Read Message History**. Open de link onderaan en voeg de bot toe aan jullie server.
+   Zorg dat de bot het kanaal detective kan zien (kanaal bewerken > Machtigingen, als het kanaal afgeschermd is).
+5. Vercel > project creator-corrupt > **Settings > Environment Variables**. Zet daar:
+   - `DISCORD_BOT_TOKEN` = de token uit stap 3
+   - `DETECTIVE_KANAAL` = het ID van het kanaal detective (rechtsklik op het kanaal > Kanaal-ID kopiëren)
+   Ga daarna naar **Deployments**, klik bij de laatste op de drie puntjes > **Redeploy**.
+6. **Beheer > Detective** > **Gokken ophalen uit Discord**. Vink aan wie echt corrupted is; de uitslag (1 punt per goede naam) staat ernaast.
+   Zet de bot-token nooit in de website of in GitHub.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

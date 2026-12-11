@@ -108,7 +108,7 @@
     aanmelding = null;
     if (!sessie) return;
     const { data, error } = await db.from('aanmeldingen')
-      .select('naam, minecraft, discord, email, kanaal, camera, socials, status, voorwaarden_akkoord, voorwaarden_versie, aangemaakt_op')
+      .select('naam, minecraft, discord, email, kanaal, camera, andere_smp, andere_smp_naam, socials, status, voorwaarden_akkoord, voorwaarden_versie, aangemaakt_op')
       .eq('user_id', sessie.user.id).maybeSingle();
     if (error) { zeg('Je aanmelding ophalen lukte niet. Vernieuw de pagina.', true); return; }
     aanmelding = data;
@@ -148,19 +148,31 @@
       ...rij('Kanaal', aanmelding.kanaal),
       ...rij('Socials', (aanmelding.socials || []).map(s => (PLATFORM_NAAM[s.platform] || s.platform) + ': ' + s.url).join('\n') || 'Geen'),
       ...rij('Camera', aanmelding.camera ? 'Ja' : 'Nee'),
+      ...rij('Andere SMP', aanmelding.andere_smp ? 'Ja: ' + (aanmelding.andere_smp_naam || '') : 'Nee'),
       ...rij('Regels', regelsTekst(aanmelding))
     );
   }
+
+  // ---------- andere SMP: het vak "Welke SMP?" verschijnt pas als je het vinkje aanzet ----------
+  function smpVak(f) {
+    const vak = f.querySelector('.aan-smp'), veld = f.andere_smp_naam;
+    const toon = () => { vak.hidden = !f.andere_smp.checked; veld.required = f.andere_smp.checked; if (!f.andere_smp.checked) veld.classList.remove('invalid'); };
+    f.andere_smp.addEventListener('change', () => { toon(); if (f.andere_smp.checked) veld.focus(); });
+    return { toon, zet(aan, naam) { f.andere_smp.checked = !!aan; veld.value = naam || ''; toon(); } };
+  }
+  const smpNieuw = smpVak(form);
 
   // ---------- gegevens aanpassen ----------
   const wijzigForm = $('wijzig-form');
   const wijzigMsg = wijzigForm.querySelector('.form-msg');
   const wijzigZeg = (tekst, fout) => { wijzigMsg.textContent = tekst; wijzigMsg.classList.toggle('error', !!fout); wijzigMsg.hidden = !tekst; };
   const socialsWijzig = socialsVak(wijzigForm.querySelector('[data-socials]'));
+  const smpWijzig = smpVak(wijzigForm);
   $('gegevens-wijzig').addEventListener('click', () => {
     if (!aanmelding) return;
     ['naam', 'minecraft', 'discord', 'email', 'kanaal'].forEach(k => { wijzigForm[k].value = aanmelding[k] || ''; wijzigForm[k].classList.remove('invalid'); });
     wijzigForm.camera.checked = !!aanmelding.camera;
+    smpWijzig.zet(aanmelding.andere_smp, aanmelding.andere_smp_naam);
     socialsWijzig.zet(aanmelding.socials);
     wijzigZeg('');
     wijzigForm.hidden = false;
@@ -186,6 +198,10 @@
       p_camera: wijzigForm.camera.checked,
       p_socials: socialsWijzig.waarden()
     });
+    if (!error) {
+      const smp = await db.rpc('wijzig_andere_smp', { p_andere_smp: wijzigForm.andere_smp.checked, p_naam: wijzigForm.andere_smp_naam.value.trim() });
+      if (smp.error) { knop.disabled = false; wijzigZeg('Je andere SMP opslaan lukte niet. Probeer het later opnieuw.', true); return; }
+    }
     knop.disabled = false;
     if (error) {
       const m = (error.message || '') + ' ' + (error.details || '');
@@ -224,6 +240,8 @@
       kanaal: form.kanaal.value.trim(),
       microfoon: form.microfoon.checked,
       camera: form.camera.checked,
+      andere_smp: form.andere_smp.checked,
+      andere_smp_naam: form.andere_smp.checked ? form.andere_smp_naam.value.trim() : null,
       socials: socialsNieuw.waarden(),
       voorwaarden_akkoord: form.regels.checked,
       voorwaarden_versie: cfg.voorwaardenVersie || ''

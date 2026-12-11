@@ -959,3 +959,27 @@ footer.foot{padding-bottom:84px}
 .lb-items::-webkit-scrollbar{width:10px}
 .lb-items::-webkit-scrollbar-thumb{background:#c9ad7a;border:2px solid #f3e4c2}
 @media(max-width:899px){.lb-pagina{height:min(620px,calc(100vh - 140px))}}
+
+/* Beheer: detective */
+.adm-detective-open{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:4px 0 18px}
+.adm-det-grid{display:grid;gap:24px}
+@media(min-width:1000px){.adm-det-grid{grid-template-columns:1.2fr 1fr}}
+.adm-h3{margin:0 0 6px;font-size:1.05rem}
+.adm-sub{color:var(--muted,#a99bc4);font-size:.85em}
+.adm-det-echt td{background:rgba(123,63,228,.16)}
+.adm-det-gok-kop{margin-top:32px}
+.adm-det-zoek{display:grid;gap:6px;max-width:360px;margin:8px 0 14px;font-size:.9rem;color:var(--muted)}
+.adm-det-zoek input{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.adm-det-lijsten{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.adm-det-kaart{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px}
+.adm-det-winnaar{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.adm-det-kop{display:grid;gap:2px;margin-bottom:8px}
+.adm-det-namen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.adm-det-namen li{padding:3px 8px;border-radius:999px;border:1px solid var(--line);font-size:.88rem;color:var(--text)}
+.adm-det-namen li.is-echt{background:rgba(123,63,228,.35);border-color:rgba(170,110,255,.7);color:var(--ink);font-weight:600}
+.adm-det-namen{display:flex;flex-wrap:wrap;gap:4px}
+.adm-det-naam{padding:1px 7px;font-size:.82rem;border:1px solid var(--line,#3a2c55);border-radius:3px}
+.adm-det-naam.goed{background:rgba(123,63,228,.28);border-color:#7b3fe4;font-weight:600}
+.adm-det-bericht{margin-top:6px;font-size:.82rem}
+.adm-det-bericht summary{cursor:pointer;color:var(--muted,#a99bc4)}
+.adm-det-bericht p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}

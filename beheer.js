@@ -29,7 +29,7 @@
   // Rol: beheerders zien en doen alles; staff ziet alleen de onderdelen die een beheerder aanzet, en kan niets aanpassen
   let rol = 'beheer', rechten = new Set();
   const mag = r => rol === 'beheer' || rechten.has(r);
-  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['overlays', 'Overlays']];
+  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['overlays', 'Overlays']];
 
   async function show() {
     const { data: { session } } = await db.auth.getSession();
@@ -76,6 +76,7 @@
     if (mag('spots')) await loadSpots();
     if (mag('afspraken')) await loadTijden();
     if (mag('opmerkingen')) await loadOpmerkingen();
+    if (mag('detective')) await loadDetective();
     if (rol === 'beheer') await loadStaff();
   }
 
@@ -168,6 +169,7 @@
         rij('Socials', box);
       }
       rij('Microfoon / camera', (r.microfoon ? 'Ja' : 'Nee') + ' / ' + (r.camera ? 'Ja' : 'Nee'));
+      rij('Andere SMP', r.andere_smp ? 'Ja: ' + (r.andere_smp_naam || '') : 'Nee');
       rij('Regels', r.voorwaarden_akkoord ? 'Akkoord (versie ' + (r.voorwaarden_versie || '?') + ')' : 'Niet akkoord');
       if (mag('spots')) rij('Spot', spotVan(r) || 'Nog niet gekozen');
       if (mag('afspraken')) rij('Introductiecall', afspraakVan(r) || (r.status === 'geaccepteerd' ? 'Nog niet ingepland' : '–'));
@@ -192,7 +194,71 @@
     if (mag('spots')) loadSpots();
     if (mag('afspraken')) loadTijden();
     if (mag('opmerkingen')) loadOpmerkingen();
+    if (mag('detective')) loadDetective();
     if (rol === 'beheer') loadStaff();
+  });
+
+  // Detective: gokken uit het Discord-kanaal ophalen, aanvinken wie echt corrupted is, en de uitslag
+  async function loadDetective() {
+    const [stand, rang, op] = await Promise.all([db.rpc('detective_stand'), db.rpc('detective_ranglijst'), db.rpc('detective_opgehaald')]);
+    if (stand.error || rang.error || op.error) {
+      $('det-stand').replaceChildren(); $('det-rang').replaceChildren();
+      $('det-stand-count').textContent = 'Detective laden lukte niet. Is supabase-onderdeel13.sql uitgevoerd?';
+      return;
+    }
+    $('det-opgehaald').textContent = op.data ? 'Laatst opgehaald: ' + fmtDate(op.data) : 'Nog niet opgehaald.';
+    const s = stand.data || [], r = rang.data || [];
+    const echt = s.filter(x => x.corrupted).length;
+    $('det-stand-count').textContent = s.length ? `${s.length} geaccepteerde deelnemers · ${echt} aangevinkt als corrupted` : 'Nog geen geaccepteerde deelnemers. Alleen namen van geaccepteerde aanmeldingen worden herkend.';
+    $('det-stand').replaceChildren(...s.map(x => {
+      const tr = document.createElement('tr');
+      const wie = el('td'); wie.append(el('strong', null, x.naam)); if (x.minecraft && x.minecraft !== x.naam) wie.append(el('span', 'adm-sub', ' ' + x.minecraft));
+      const cel = el('td');
+      const lab = el('label', 'check adm-recht');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!x.corrupted; cb.disabled = rol === 'staff';
+      cb.setAttribute('aria-label', `${x.naam} is echt corrupted`);
+      cb.onchange = async () => {
+        cb.disabled = true;
+        const q = cb.checked ? db.from('detective_corrupted').insert({ aanmelding_id: x.id }) : db.from('detective_corrupted').delete().eq('aanmelding_id', x.id);
+        const { error } = await q;
+        cb.disabled = false;
+        if (error) { cb.checked = !cb.checked; say('Opslaan lukte niet.', true); return; }
+        say(`${x.naam} staat ${cb.checked ? 'aangevinkt als corrupted' : 'niet meer als corrupted'}.`);
+        loadDetective();
+      };
+      lab.append(cb, el('span', null, 'Corrupted'));
+      cel.append(lab);
+      tr.append(wie, el('td', null, String(x.stemmen)), cel);
+      if (x.corrupted) tr.className = 'adm-det-echt';
+      return tr;
+    }));
+    $('det-rang-count').textContent = r.length ? `${r.length} mensen hebben gegokt${echt ? '' : ' · vink eerst aan wie corrupted is, dan komen de punten'}` : 'Nog geen gokken. Klik op Gokken ophalen uit Discord.';
+    let plek = 0, vorige = null;
+    $('det-rang').replaceChildren(...r.map((x, i) => {
+      if (x.punten !== vorige) { plek = i + 1; vorige = x.punten; }
+      const tr = document.createElement('tr');
+      const namen = el('td');
+      const lijst = el('div', 'adm-det-namen');
+      (x.gokken || []).forEach(g => lijst.append(el('span', 'adm-det-naam' + (g.goed ? ' goed' : ''), (g.goed ? '✔ ' : '') + g.naam)));
+      const bericht = document.createElement('details'); bericht.className = 'adm-det-bericht';
+      bericht.append(el('summary', null, 'Bericht van ' + fmtDate(x.bericht_op)), el('p', null, x.tekst));
+      namen.append(lijst, bericht);
+      tr.append(el('td', null, plek <= 3 && echt && x.punten > 0 ? ['🥇', '🥈', '🥉'][plek - 1] : String(plek)), el('td', null, x.discord_naam), el('td', null, `${x.punten} / ${x.namen}`), namen);
+      return tr;
+    }));
+  }
+  $('det-ophalen').addEventListener('click', async e => {
+    const knop = e.currentTarget; knop.disabled = true; knop.textContent = 'Ophalen…';
+    say('Gokken worden opgehaald uit Discord. Dit kan even duren.');
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      const r = await fetch('/api/detective-ophalen', { method: 'POST', headers: { Authorization: 'Bearer ' + (session && session.access_token) } });
+      const uit = await r.json().catch(() => ({}));
+      if (!r.ok || !uit.ok) say(uit.fout || 'Ophalen lukte niet.', true);
+      else say(`${uit.berichten} berichten gelezen. ${uit.mensen} mensen hebben namen gegokt.`);
+    } catch { say('Ophalen lukte niet. Controleer je internetverbinding.', true); }
+    knop.disabled = false; knop.textContent = 'Gokken ophalen uit Discord';
+    loadDetective();
   });
 
   // Testmelding naar Discord (alleen beheerders)
@@ -265,7 +331,7 @@
 
   // CSV downloaden (met bescherming tegen formules in Excel)
   $('adm-csv').addEventListener('click', () => {
-    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'socials', 'microfoon', 'camera', 'voorwaarden_versie'];
+    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'socials', 'microfoon', 'camera', 'andere_smp', 'andere_smp_naam', 'voorwaarden_versie'];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = [cols.join(';'), ...rows.map(r => cols.map(c => cell(c === 'spot' ? spotVan(r) : c === 'socials' ? (r.socials || []).map(s => s.platform + ': ' + s.url).join(' | ') : r[c])).join(';'))].join('\r\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));

@@ -147,7 +147,7 @@
     const lijst = document.createElement('ol');
     lijst.className = 'lb-items';
     const items = notities[dag] || [];
-    // in de leesstand staan zeker corrupt bovenaan, dan verdacht, dan veilig
+    // in de leesstand staan verdacht bovenaan, dan veilig
     const opRol = bewerk ? items : [...items].sort((a, b) => ROL_VOLGORDE.indexOf(rolVan(a)) - ROL_VOLGORDE.indexOf(rolVan(b)));
     opRol.forEach(it => lijst.appendChild(bewerk ? itemVan(dag, it) : leesItem(it)));
 
@@ -200,8 +200,9 @@
   const bewerkDagen = new Set(), bewaarders = new Map();
 
   // Rollen: wat denk jij van deze persoon?
-  const ROLLEN = { corrupt: ['☠', 'Zeker corrupt'], verdacht: ['?', 'Verdacht'], veilig: ['✔', 'Veilig'] };
-  const ROL_VOLGORDE = ['corrupt', 'verdacht', 'veilig'];
+  // Wie echt corrupted is, duid je aan in Discord (detective-kanaal); in het logboek alleen verdacht of veilig
+  const ROLLEN = { verdacht: ['?', 'Verdacht'], veilig: ['✔', 'Veilig'] };
+  const ROL_VOLGORDE = ['verdacht', 'veilig'];
   const rolVan = it => ROLLEN[it.rol] ? it.rol : 'verdacht';
   function rolLabel(rol) {
     const s = document.createElement('span');
@@ -279,7 +280,7 @@
     const regel = document.createElement('div');
     regel.className = 'lb-regel';
     regel.append(naam, status, weg);
-    // Rol kiezen: veilig, verdacht of zeker corrupt (wordt meteen bewaard)
+    // Rol kiezen: verdacht of veilig (wordt meteen bewaard)
     const rollen = document.createElement('div');
     rollen.className = 'lb-rollen';
     rollen.setAttribute('role', 'radiogroup');

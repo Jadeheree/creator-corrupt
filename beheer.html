@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-23">
+<link rel="stylesheet" href="style.css?v=20261211-25">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -62,6 +62,7 @@
         <button type="button" role="tab" data-tab="opmerkingen" aria-selected="false">Opmerkingen <span class="adm-badge" id="tab-opm-nieuw" hidden></span></button>
         <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
         <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
+        <button type="button" role="tab" data-tab="detective" aria-selected="false">Detective</button>
         <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
         <button type="button" role="tab" data-tab="staff" aria-selected="false">Staff</button>
       </nav>
@@ -137,6 +138,36 @@
         <p class="adm-note">Spotnamen aanpassen: Supabase > Table Editor > spots, kolom naam.</p>
       </section>
 
+      <section class="adm-panel" data-panel="detective" hidden>
+        <p class="adm-note">In het Discord-kanaal detective typen mensen de namen van wie volgens hen corrupted is (maximaal 20). Per persoon telt zijn laatste bericht waar namen in staan. Klik op <b>Gokken ophalen</b> om alles uit Discord in te laden, vink aan wie echt corrupted is, en de uitslag staat eronder: 1 punt per goede naam.</p>
+        <div class="adm-detective-open">
+          <button class="btn adm-alleen-beheer" type="button" id="det-ophalen">Gokken ophalen uit Discord</button>
+          <span class="adm-note" id="det-opgehaald">Nog niet opgehaald.</span>
+        </div>
+        <div class="adm-det-grid">
+          <div>
+            <h3 class="adm-h3">Wie is echt corrupted?</h3>
+            <p class="adm-count" id="det-stand-count"></p>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr><th>Deelnemer</th><th>Keer gegokt</th><th>Echt corrupted</th></tr></thead>
+                <tbody id="det-stand"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="adm-h3">Uitslag: wie had de meeste goed?</h3>
+            <p class="adm-count" id="det-rang-count"></p>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr><th>#</th><th>Discord</th><th>Goed</th><th>Gegokt</th></tr></thead>
+                <tbody id="det-rang"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="adm-panel" data-panel="staff" hidden>
         <p class="adm-note">Staff logt met Twitch in op deze pagina en ziet alleen de onderdelen die je hieronder aanzet. Staff kan alleen kijken: niets accepteren, verwijderen of toevoegen. Iemand toevoegen kan pas als diegene één keer met Twitch op de site heeft ingelogd.</p>
         <form class="adm-form" id="adm-staff-form">
@@ -173,6 +204,6 @@
 <script src="config.js?v=20261211-6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261211-12"></script>
+<script src="beheer.js?v=20261211-14"></script>
 </body>
 </html>

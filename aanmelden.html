@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-23">
+<link rel="stylesheet" href="style.css?v=20261211-25">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -174,7 +174,7 @@
         
           <h4><span>7</span>Privacy</h4>
           <ul>
-            <li>Bij je aanmelding vragen we je naam, Minecraft-naam, Discord-naam, e-mailadres, de link naar je kanaal en of je een microfoon en camera hebt.</li>
+            <li>Bij je aanmelding vragen we je naam, Minecraft-naam, Discord-naam, e-mailadres, de link naar je kanaal, of je een microfoon en camera hebt en of je ook meedoet aan een andere SMP.</li>
             <li>We gebruiken deze gegevens alleen om deelnemers te kiezen, contact met je op te nemen en het event te organiseren. We verkopen of delen ze niet met anderen.</li>
             <li>De gegevens worden opgeslagen bij Supabase, op servers in de Europese Unie.</li>
             <li>Na afloop van het event verwijderen we je gegevens. Wil je ze eerder laten verwijderen of inzien, stuur dan een bericht aan Jade of Bintje via Discord.</li>
@@ -189,6 +189,8 @@
         <fieldset class="checks">
           <label class="check"><input type="checkbox" name="microfoon" value="ja" required><span>Ik heb een verstaanbare microfoon</span></label>
           <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
+          <label class="check"><input type="checkbox" name="andere_smp" value="ja" data-smp><span>Ik doe ook mee aan een andere SMP</span></label>
+          <label class="field aan-smp" hidden><span>Welke SMP?</span><input type="text" name="andere_smp_naam" maxlength="100" autocomplete="off" placeholder="Naam van de SMP"></label>
           <label class="check aan-akkoord"><input type="checkbox" name="regels" value="akkoord" required disabled><span>Ik heb de regels en voorwaarden hierboven gelezen en ga akkoord</span></label>
         </fieldset>
 
@@ -217,6 +219,8 @@
         </fieldset>
         <fieldset class="checks">
           <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
+          <label class="check"><input type="checkbox" name="andere_smp" value="ja" data-smp><span>Ik doe ook mee aan een andere SMP</span></label>
+          <label class="field aan-smp" hidden><span>Welke SMP?</span><input type="text" name="andere_smp_naam" maxlength="100" autocomplete="off" placeholder="Naam van de SMP"></label>
         </fieldset>
         <p class="form-msg" role="status" hidden></p>
         <div class="aan-dialog-knoppen aan-wijzig-knoppen">
@@ -339,6 +343,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="deelnemers.js?v=20261211-9"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="aanmelden.js?v=20261211-10"></script>
+<script src="aanmelden.js?v=20261211-11"></script>
 </body>
 </html>
