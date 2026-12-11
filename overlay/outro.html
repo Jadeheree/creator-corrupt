@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Outro - Creator Corrupt overlay</title>
+<meta name="robots" content="noindex">
+<!-- OBS: Browserbron, breedte 1920, hoogte 1080. Zie overlay/index.html voor uitleg. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css?v=3">
+</head>
+<body>
+<canvas id="cave"></canvas>
+<canvas id="sparks"></canvas>
+<div class="stage">
+  <div class="center" style="top:80px">
+    <img class="logo-big" src="../img/logo.png" alt="Creator Corrupt" style="width:560px">
+    <p class="kicker">Tot de volgende stream</p>
+    <h1 class="title glitch" data-text="Bedankt voor het kijken">Bedankt voor het kijken</h1>
+    <!-- Organisatie: de socials van Bintje en Jade -->
+    <div class="socials org-only">
+      <div class="social"><b>bintje__</b><span>twitch.tv/bintje__</span><span>tiktok @bintje__</span></div>
+      <div class="social"><b>Jadeheree</b><span>twitch.tv/jadeheree</span><span>tiktok @jadedhere</span></div>
+    </div>
+    <!-- Deelnemer: eigen naam en kanaal (?naam=) -->
+    <div class="socials deel-only">
+      <div class="social"><b data-name="naam">Jouw naam</b><span data-twitch>twitch.tv/jouwnaam</span></div>
+      <div class="social"><b>Alle creators</b><span>jadeheree.github.io/creator-corrupt</span></div>
+    </div>
+  </div>
+  <div class="ticker">
+    <span class="tag" data-tag>TIERLIST</span>
+    <p>Wie is volgens jou corrupt? Maak je tierlist op de website.</p>
+    <span class="site">jadeheree.github.io/creator-corrupt</span>
+  </div>
+</div>
+<script src="overlay.js?v=3"></script>
+</body>
+</html>

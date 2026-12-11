@@ -309,6 +309,23 @@ document.querySelectorAll('.avatar[data-mc]').forEach(el => {
   check();
 })();
 
+// Beheer: tabblad in het menu alleen als je bent ingelogd, en een kleine inloglink in de footer
+(function beheerLinks() {
+  if (/beheer\.html$/.test(location.pathname)) return;
+  let ingelogd = false;
+  try { ingelogd = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch {}
+  const nav = document.getElementById('nav');
+  if (ingelogd && nav && !nav.querySelector('a[href="beheer.html"]')) {
+    const a = document.createElement('a'); a.href = 'beheer.html'; a.textContent = 'Beheer';
+    nav.insertBefore(a, nav.querySelector('.nav-cta'));
+  }
+  const foot = document.querySelector('.foot-inner');
+  if (foot) {
+    const a = document.createElement('a'); a.href = 'beheer.html'; a.className = 'foot-login'; a.textContent = ingelogd ? 'Beheer' : 'Inloggen organisatie';
+    foot.appendChild(a);
+  }
+})();
+
 // Live-melding: als Bintje of Jade live is op Twitch, verschijnt bovenaan een balk met link.
 // Gebruikt decapi.me (gratis, geen sleutel nodig). Elke 2 minuten opnieuw gecontroleerd.
 (function liveBar() {

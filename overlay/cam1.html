@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>1 cam - Creator Corrupt overlay</title>
+<meta name="robots" content="noindex">
+<!-- OBS: Browserbron, breedte 1920, hoogte 1080. Zie overlay/index.html voor uitleg. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css?v=3">
+</head>
+<body>
+<canvas id="cave"></canvas>
+<canvas id="sparks"></canvas>
+<div class="stage">
+  <!-- Camera: 1344 x 756 (16:9) op x 96, y 96. Hier is geen achtergrond: alleen je camera. -->
+  <div class="hole" style="left:96px;top:96px;width:1344px;height:756px"></div>
+  <div class="frame" style="left:96px;top:96px;width:1344px;height:756px"></div>
+  <div class="nametag" style="left:96px;top:874px"><img src="../img/icon.png" alt=""><b data-name="naam">bintje__</b><small data-rol></small></div>
+
+  <div class="side" style="left:1512px;top:120px;width:340px">
+    <img src="../img/icon.png" alt="" style="width:150px;filter:drop-shadow(0 0 24px rgba(139,77,255,.6))">
+    <span class="eyebrow">Creator Corrupt</span>
+    <h2 class="glitch" data-text="Wie is corrupt?">Wie is corrupt?</h2>
+    <span class="rule"></span>
+    <p>Niemand weet wat je bent. Je kijkers niet, je team niet.</p>
+    <span class="chip" data-dag hidden style="position:static"></span>
+  </div>
+
+  <div class="ticker">
+    <span class="tag" data-tag>CORRUPTION</span>
+    <p data-ticker></p>
+    <span class="site">jadeheree.github.io/creator-corrupt</span>
+  </div>
+</div>
+<script src="overlay.js?v=3"></script>
+</body>
+</html>

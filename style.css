@@ -21,6 +21,7 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.7 var(--body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
@@ -418,6 +419,30 @@ main>.section.more{padding:44px 0}
 #regels .concept-note{margin-top:24px}
 #regels .cta{margin-top:0}
 .steps a{color:var(--purple-300)}
+
+/* Beheer */
+.adm-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.adm-who{margin:0;color:var(--muted)}
+.adm-who b{color:var(--ink)}
+.adm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.adm-tabs button{font:600 .95rem var(--body);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer}
+.adm-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--purple-500)}
+.adm-tabs button:hover{color:var(--ink)}
+.adm-stats{margin:0}
+.adm-note{color:var(--muted);margin-top:16px}
+.adm-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.adm-tools input{flex:1;min-width:220px;font:inherit;color:var(--ink);background:rgba(7,5,11,.7);border:1px solid var(--line-2);padding:10px 12px}
+.adm-count{color:var(--muted);margin:0 0 10px;font-size:.9rem}
+.adm-table-wrap{overflow-x:auto;border:1px solid var(--line)}
+.adm-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.adm-table th{text-align:left;font:600 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--purple-300);background:rgba(22,15,32,.95);padding:10px 12px;white-space:nowrap}
+.adm-table td{padding:10px 12px;border-top:1px solid var(--line);color:var(--text);vertical-align:top}
+.adm-table td.nowrap{white-space:nowrap}
+.adm-table a{color:var(--purple-300)}
+.adm-del{font:600 .8rem var(--body);color:#ff9fb1;background:none;border:1px solid rgba(224,80,110,.5);padding:4px 8px;cursor:pointer}
+.adm-del:hover{background:rgba(224,80,110,.15)}
+.foot-login{color:var(--muted);text-decoration:none;font-size:.85rem}
+.foot-login:hover{color:var(--ink)}
 
 /* Uitlijning: kleine correcties */
 /* Hero-label: de drie stukjes breken als geheel af, met een punt ertussen */

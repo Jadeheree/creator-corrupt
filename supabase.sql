@@ -66,3 +66,39 @@ create view public.tier_resultaten as
   group by deelnemer;
 
 grant select on public.tier_resultaten to anon;
+
+
+-- ===========================================================
+-- Beheer: alleen Bintje en Jade kunnen inloggen en alles zien.
+-- Accounts maak je zelf aan in Supabase > Authentication > Users (zie SETUP.md).
+-- Daarna zet je ze in de tabel beheerders.
+-- ===========================================================
+
+create table public.beheerders (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  naam text not null
+);
+alter table public.beheerders enable row level security;
+
+create or replace function public.is_beheerder() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.beheerders where user_id = auth.uid());
+$$;
+
+-- Beheerders mogen zien wie beheerder is
+create policy "beheerders lezen" on public.beheerders
+  for select to authenticated using (public.is_beheerder());
+
+-- Beheerders mogen alle aanmeldingen lezen en verwijderen
+create policy "aanmeldingen lezen door beheer" on public.aanmeldingen
+  for select to authenticated using (public.is_beheerder());
+create policy "aanmeldingen verwijderen door beheer" on public.aanmeldingen
+  for delete to authenticated using (public.is_beheerder());
+grant select, delete on public.aanmeldingen to authenticated;
+
+-- Beheerders mogen alle losse tierlist-stemmen lezen
+create policy "tier stemmen lezen door beheer" on public.tier_stemmen
+  for select to authenticated using (public.is_beheerder());
+grant select on public.tier_stemmen to authenticated;
+grant select on public.tier_resultaten to authenticated;
+grant select on public.beheerders to authenticated;

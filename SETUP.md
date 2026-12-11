@@ -14,6 +14,21 @@ Aanmeldingen bekijken: Supabase > **Table Editor > aanmeldingen**. Daar kun je z
 `tier_resultaten` (gemiddelde per deelnemer, dit toont de site). Bezoekers kunnen alleen stemmen toevoegen.
 Let op: er is geen login, dus iemand die zijn browsergegevens wist kan opnieuw stemmen. Voor een fan-tierlist is dat meestal prima.
 
+## 1b. Inloggen voor Bintje en Jade (beheerpagina)
+De pagina `beheer.html` toont aanmeldingen, tierlist-stemmen en de overlays. Alleen accounts in de tabel `beheerders` zien iets.
+1. Supabase > **Authentication > Sign In / Providers**: zet **Allow new users to sign up** uit (niemand anders kan dan een account maken).
+2. Supabase > **Authentication > Users > Add user > Create new user**: maak een account voor Bintje en een voor Jade (e-mail + wachtwoord, vink **Auto Confirm User** aan).
+3. Supabase > **SQL Editor**, voer uit (met jullie eigen e-mailadressen):
+   ```sql
+   insert into public.beheerders (user_id, naam)
+   select id, 'bintje__' from auth.users where email = 'EMAIL-VAN-BINTJE';
+   insert into public.beheerders (user_id, naam)
+   select id, 'Jadeheree' from auth.users where email = 'EMAIL-VAN-JADE';
+   ```
+4. Log in op de site via **Inloggen organisatie** onderaan elke pagina. Daarna staat **Beheer** in het menu.
+
+Had je `supabase.sql` al eerder uitgevoerd? Voer dan alleen het stuk vanaf "Beheer: alleen Bintje en Jade" uit.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

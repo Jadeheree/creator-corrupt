@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beheer - Creator Corrupt</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261211-1">
+</head>
+<body>
+<canvas id="cave" aria-hidden="true"></canvas>
+<canvas id="sparks" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap bar">
+    <a href="index.html" class="brand"><img class="brand-icon" src="img/icon.png" alt="" width="34" height="34">Creator <b>Corrupt</b></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" class="nav">
+      <a href="index.html">Home</a>
+      <a href="hoe-werkt-het.html">Hoe werkt het?</a>
+      <a href="deelnemers.html">Deelnemers</a>
+      <a href="tierlist.html">Tierlist</a>
+      <a href="regels.html">Regels</a>
+      <a href="beheer.html" aria-current="page">Beheer</a>
+      <a href="aanmelden.html" class="nav-cta">Aanmelden</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">Alleen voor de organisatie</p>
+      <h2>Beheer</h2>
+      <p id="adm-intro">Log in met je account om aanmeldingen, stemmen en overlays te zien.</p>
+    </header>
+
+    <p class="form-msg" id="adm-msg" role="status" hidden></p>
+
+    <!-- Inloggen -->
+    <form class="form" id="adm-login" hidden novalidate>
+      <label class="field"><span>E-mailadres</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Wachtwoord</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Inloggen</button>
+    </form>
+
+    <!-- Dashboard -->
+    <div id="adm-app" hidden>
+      <div class="adm-top">
+        <p class="adm-who">Ingelogd als <b id="adm-name"></b></p>
+        <button class="btn btn-ghost" type="button" id="adm-logout">Uitloggen</button>
+      </div>
+
+      <nav class="adm-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
+        <button type="button" role="tab" data-tab="aanmeldingen" aria-selected="false">Aanmeldingen</button>
+        <button type="button" role="tab" data-tab="tierlist" aria-selected="false">Tierlist</button>
+        <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
+      </nav>
+
+      <section class="adm-panel" data-panel="overzicht">
+        <ul class="stats adm-stats">
+          <li><strong id="st-aanm">–</strong><span>Aanmeldingen</span></li>
+          <li><strong id="st-cam">–</strong><span>Met camera</span></li>
+          <li><strong id="st-stemmers">–</strong><span>Tierlist-stemmers</span></li>
+          <li><strong id="st-stemmen">–</strong><span>Losse tier-stemmen</span></li>
+          <li><strong id="st-plekken">60</strong><span>Plekken</span></li>
+        </ul>
+        <p class="adm-note">Laatste aanmelding: <span id="st-laatste">–</span></p>
+      </section>
+
+      <section class="adm-panel" data-panel="aanmeldingen" hidden>
+        <div class="adm-tools">
+          <input type="search" id="adm-search" placeholder="Zoek op naam, Minecraft, Discord of e-mail" aria-label="Zoeken">
+          <button class="btn btn-ghost" type="button" id="adm-csv">Download CSV</button>
+          <button class="btn btn-ghost" type="button" id="adm-refresh">Vernieuwen</button>
+        </div>
+        <p class="adm-count" id="adm-count"></p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Datum</th><th>Naam</th><th>Minecraft</th><th>Discord</th><th>E-mail</th><th>Kanaal</th><th>Mic</th><th>Cam</th><th></th></tr></thead>
+            <tbody id="adm-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="adm-panel" data-panel="tierlist" hidden>
+        <p class="adm-note">Gemiddelde per deelnemer uit alle ingestuurde tierlists. 1 = Zeker corrupt, 5 = Zeker creator.</p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Deelnemer</th><th>Gemiddelde</th><th>Tier</th><th>Stemmen</th></tr></thead>
+            <tbody id="adm-tier"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="adm-panel" data-panel="overlays" hidden>
+        <p>Alle stream-overlays (intro, outro, 1 cam, 2 cams en game) met links voor OBS.</p>
+        <a class="btn" href="overlay/index.html?pakket=organisatie" target="_blank" rel="noopener">Open overlays</a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-inner">
+      <span>&copy; <span id="year">2026</span> Creator Corrupt</span>
+      <span>Niet verbonden aan Mojang of Microsoft.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="deelnemers.js?v=20261119-1"></script>
+<script src="config.js?v=20261119-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="script.js?v=20261211-1"></script>
+<script src="beheer.js?v=20261119-1"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Alerts (voorbeeld) - Creator Corrupt</title>
+<meta name="robots" content="noindex">
+<!-- Voorbeeld van de StreamElements-alerts. ?pakket=organisatie voor goud, ?test voor testknoppen,
+     ?alert=raid om Ã©Ã©n alert te tonen. In StreamElements gebruik je de bestanden in overlay/alerts/. -->
+<link rel="stylesheet" href="alerts/widget.css?v=5">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+body.voorbeeld{background:#1d3b2c repeating-linear-gradient(45deg,#24543c 0 28px,#1d4631 28px 56px)}
+.test{position:fixed;left:24px;bottom:24px;display:flex;flex-wrap:wrap;gap:8px;max-width:900px;padding:14px;background:rgba(9,6,14,.92);border:1px solid rgba(207,169,255,.3);font:600 16px system-ui,sans-serif;z-index:10}
+.test b{width:100%;color:#cfa9ff}
+.test button{font:inherit;color:#fff;background:#5b2aa6;border:2px solid #000;padding:8px 12px;cursor:pointer}
+.test button:hover{background:#8b4dff}
+/* Demovideo */
+body.reeks{background:radial-gradient(70% 60% at 50% 20%,#2a1840,#0c0812 70%),#0c0812}
+.reeks-cap{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 26px;background:rgba(9,6,14,.9);box-shadow:0 0 0 2px #000,0 0 0 4px #8b4dff;font:600 26px 'IBM Plex Sans',sans-serif;color:#f6f1ff}
+.reeks-cap b{font:700 18px 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#cfa9ff}
+.reeks-cap.org{box-shadow:0 0 0 2px #000,0 0 0 4px #d9a03a}
+.reeks-cap.org b{color:#ffe28c}
+.reeks-cap:empty{display:none}
+</style>
+</head>
+<body>
+<div id="cc-alerts" class="cc-deelnemer" aria-live="polite">
+  <canvas id="cc-canvas" width="1920" height="1080"></canvas>
+  <div id="cc-layer"></div>
+</div>
+<script src="alerts/widget.js?v=5"></script>
+<script>
+// Doet na wat StreamElements doet, zodat je de alerts hier kunt bekijken
+const p = new URLSearchParams(location.search);
+const pakket = /^org/i.test(p.get('pakket') || '') ? 'organisatie' : 'deelnemer';
+if (p.has('voorbeeld')) document.body.classList.add('voorbeeld');
+if (p.has('timer')) window.ccUseTimer = true; // voor schermafbeeldingen zonder zichtbaar venster
+window.dispatchEvent(new CustomEvent('onWidgetLoad', { detail: { fieldData: { pakket, duur: Number(p.get("duur")) || 8 } } }));
+
+const tests = {
+  follow: { listener: 'follower-latest', event: { name: 'MinecraftFan_12' } },
+  sub: { listener: 'subscriber-latest', event: { name: 'PixelPiet', amount: 1, message: 'Ik weet zeker wie corrupt is!' } },
+  resub: { listener: 'subscriber-latest', event: { name: 'Corrupted_Clara', amount: 8, message: '8 maanden en nog steeds geen idee wie te vertrouwen.' } },
+  gift: { listener: 'subscriber-latest', event: { name: 'LuckyLuuk', sender: 'GulleGerrit', gifted: true, amount: 1 } },
+  giftbomb: { listener: 'subscriber-latest', event: { name: 'GulleGerrit', sender: 'GulleGerrit', bulkGifted: true, amount: 10 } },
+  raid: { listener: 'raid-latest', event: { name: 'bintje__', amount: 42 } },
+  cheer: { listener: 'cheer-latest', event: { name: 'BitsBas', amount: 500, message: 'Cheer500 voor de creators!' } },
+  tip: { listener: 'tip-latest', event: { name: 'DonatieDaan', amount: 5, currency: 'EUR', message: 'Succes met de finale!' } }
+};
+const fire = k => window.dispatchEvent(new CustomEvent('onEventReceived', { detail: tests[k] }));
+
+if (p.get('alert') && tests[p.get('alert')]) fire(p.get('alert'));
+if (p.has('test')) {
+  const box = document.createElement('div'); box.className = 'test';
+  box.innerHTML = '<b>Test-alerts (alleen in dit voorbeeld zichtbaar)</b>';
+  Object.keys(tests).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => fire(k); box.appendChild(b); });
+  const all = document.createElement('button'); all.textContent = 'alles'; all.onclick = () => Object.keys(tests).forEach(fire); box.appendChild(all);
+  document.body.appendChild(box);
+}
+
+// ?reeks: alle alerts achter elkaar, eerst Deelnemers en dan Organisatie (voor een demovideo)
+if (p.has('reeks')) {
+  document.body.classList.add('reeks');
+  const cap = document.createElement('div'); cap.className = 'reeks-cap'; document.body.appendChild(cap);
+  const namen = { follow: 'Follow', sub: 'Sub', resub: 'Resub', gift: 'Gift sub', giftbomb: 'Gift subs', raid: 'Raid', cheer: 'Bits', tip: 'Donatie' };
+  const orde = ['follow', 'sub', 'resub', 'gift', 'giftbomb', 'raid', 'cheer', 'tip'];
+  const lijst = [...orde.map(k => ['deelnemer', k]), ...orde.map(k => ['organisatie', k])];
+  let i = 0;
+  const origPlay = ccPlay;
+  ccPlay = a => { // onderschrift bijwerken bij elke alert
+    const [pk, k] = lijst[i - 1] || [];
+    cap.innerHTML = `<b>${pk === 'organisatie' ? 'Pakket Organisatie' : 'Pakket Deelnemers'}</b><span>${namen[k] || ''}</span>`;
+    cap.classList.toggle('org', pk === 'organisatie');
+    origPlay(a);
+  };
+  const volgende = () => {
+    if (i >= lijst.length) { window.ccReeksKlaar = true; return; }
+    if (ccBusy || ccQueue.length) { setTimeout(volgende, 100); return; }
+    const [pk, k] = lijst[i++];
+    ccApply({ pakket: pk, duur: Number(p.get('duur')) || 6.5 });
+    fire(k);
+    setTimeout(volgende, 300);
+  };
+  // ?wacht: pas beginnen als ccStart() wordt aangeroepen (voor opnames)
+  if (p.has('wacht')) window.ccStart = () => setTimeout(volgende, 600);
+  else setTimeout(volgende, 600);
+}
+</script>
+</body>
+</html>

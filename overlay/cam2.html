@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>2 cams - Creator Corrupt overlay</title>
+<meta name="robots" content="noindex">
+<!-- OBS: Browserbron, breedte 1920, hoogte 1080. Zie overlay/index.html voor uitleg. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css?v=3">
+</head>
+<body>
+<canvas id="cave"></canvas>
+<canvas id="sparks"></canvas>
+<div class="stage">
+  <div class="badge" style="left:50%;top:44px;transform:translateX(-50%)"><img src="../img/icon.png" alt=""><b>Creator <i>Corrupt</i></b></div>
+  <span class="chip" data-dag hidden style="right:72px;top:56px"></span>
+
+  <!-- Twee camera's van 848 x 477 (16:9): links op x 72, y 196 en rechts op x 1000, y 196. Hier is geen achtergrond. -->
+  <div class="hole" style="left:72px;top:196px;width:848px;height:477px"></div>
+  <div class="frame" style="left:72px;top:196px;width:848px;height:477px"></div>
+  <div class="nametag" style="left:72px;top:694px"><img src="../img/icon.png" alt=""><b data-name="naam1">bintje__</b><small data-rol></small></div>
+
+  <div class="hole" style="left:1000px;top:196px;width:848px;height:477px"></div>
+  <div class="frame" style="left:1000px;top:196px;width:848px;height:477px"></div>
+  <div class="nametag" style="left:1000px;top:694px"><img src="../img/icon.png" alt=""><b data-name="naam2">Jadeheree</b><small data-rol></small></div>
+
+  <div class="center" style="top:810px">
+    <h2 class="glitch" data-text="Niemand weet wat je bent" style="margin:0;font:900 56px/1 var(--head);text-transform:uppercase">Niemand weet wat je bent</h2>
+  </div>
+
+  <div class="ticker">
+    <span class="tag" data-tag>CORRUPTION</span>
+    <p data-ticker></p>
+    <span class="site">jadeheree.github.io/creator-corrupt</span>
+  </div>
+</div>
+<script src="overlay.js?v=3"></script>
+</body>
+</html>

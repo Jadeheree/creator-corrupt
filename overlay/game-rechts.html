@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Game (camera rechts) - Creator Corrupt overlay</title>
+<meta name="robots" content="noindex">
+<!-- OBS: Browserbron, breedte 1920, hoogte 1080. Zie overlay/index.html voor uitleg. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css?v=3">
+</head>
+<body data-bg="none" data-sparks="none">
+<div class="stage">
+  <!-- Dunne rand om het scherm; de game blijft volledig zichtbaar -->
+  <div class="screen-edge"></div>
+
+  <div class="badge" style="left:28px;top:28px;padding:8px 18px 8px 10px"><img src="../img/icon.png" alt="" style="width:40px;height:40px"><b style="font-size:22px">Creator <i>Corrupt</i></b></div>
+  <span class="chip" data-dag hidden style="right:28px;top:34px;font-size:18px"></span>
+
+  <!-- Camera midden-rechts: 448 x 252 (16:9) op x 1416, y 384. Hier is geen achtergrond. -->
+  <div class="hole" style="left:1416px;top:384px;width:448px;height:252px"></div>
+  <div class="frame" style="left:1416px;top:384px;width:448px;height:252px"></div>
+  <div class="nametag sm" style="left:1416px;top:652px"><img src="../img/icon.png" alt=""><b data-name="naam">bintje__</b></div>
+</div>
+<script src="overlay.js?v=3"></script>
+</body>
+</html>

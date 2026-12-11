@@ -1,0 +1,126 @@
+/* Creator Corrupt stream-overlays. Gemaakt voor OBS browserbron van 1920 x 1080. */
+:root{
+  --purple-900:#24123d;--purple-700:#5b2aa6;--purple-500:#8b4dff;--purple-300:#cfa9ff;
+  --gold-hi:#ffe28c;--gold:#d9a03a;--gold-lo:#8a5a14;--red:#e0506e;
+  --ink:#f6f1ff;--muted:#c3b8d6;
+  --head:'Archivo',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+#cave,#sparks{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
+#cave{z-index:0}
+#sparks{z-index:1}
+.stage{position:absolute;inset:0;z-index:2}
+
+/* Gat voor camera of game: hier tekent de achtergrond niets, zodat OBS eronder zichtbaar is */
+.hole{position:absolute}
+/* Kader rond een gat: strak, dun, met hoekaccenten. Het kader ligt volledig BUITEN het gat,
+   zodat er niets over het camerabeeld heen valt. */
+.frame{position:absolute;pointer-events:none;--accent:var(--purple-500);--accent-hi:var(--purple-300);
+  box-shadow:0 0 0 2px rgba(0,0,0,.85),0 0 0 5px var(--accent),0 0 0 7px rgba(0,0,0,.7),0 18px 50px rgba(0,0,0,.6),0 0 34px 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+.frame.gold{--accent:var(--gold);--accent-hi:var(--gold-hi)}
+.frame::before,.frame::after{content:"";position:absolute;width:44px;height:44px;border:0 solid var(--accent-hi);filter:drop-shadow(0 0 6px var(--accent))}
+.frame::before{left:-15px;top:-15px;border-top-width:5px;border-left-width:5px}
+.frame::after{right:-15px;bottom:-15px;border-bottom-width:5px;border-right-width:5px}
+
+/* Naamlabel onder (of boven) een kader */
+.nametag{position:absolute;display:flex;align-items:center;gap:14px;height:56px;padding:0 24px 0 14px;background:rgba(9,6,14,.94);
+  border-left:5px solid var(--accent,var(--gold));box-shadow:0 0 0 1px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.5)}
+.nametag img{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(139,77,255,.6))}
+.nametag b{font:800 28px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.nametag small{font:600 18px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);margin-left:4px}
+.nametag.sm{height:46px;padding:0 18px 0 12px}
+.nametag.sm img{width:28px;height:28px}
+.nametag.sm b{font-size:22px}
+
+/* Naambordje van perkament, zoals op de poster */
+.plaque{position:absolute;padding:4px;background:#6b4a1c;transform:translateX(-50%);
+  clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)}
+.plaque span{display:block;padding:12px 46px;font:600 30px var(--mono);letter-spacing:.08em;color:#3a2a10;text-transform:uppercase;background:#e6d19d var(--tex-parchment,none);background-size:48px 48px;image-rendering:pixelated;
+  clip-path:polygon(19px 0,calc(100% - 19px) 0,100% 50%,calc(100% - 19px) 100%,19px 100%,0 50%)}
+
+/* Logo-badge */
+.badge{position:absolute;display:flex;align-items:center;gap:14px;padding:12px 22px 12px 14px;background:rgba(9,6,14,.88);border:2px solid #000;box-shadow:0 0 0 3px var(--purple-700),0 0 24px rgba(139,77,255,.45)}
+.badge img{width:56px;height:56px;filter:drop-shadow(0 0 10px rgba(139,77,255,.6))}
+.badge b{font:900 30px var(--head);letter-spacing:.04em;text-transform:uppercase}
+.badge b i{font-style:normal;color:var(--purple-300)}
+
+/* Info-chip, bv. "DAG 4 / 21" */
+.chip{position:absolute;padding:10px 18px;font:600 24px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--purple-700);border:2px solid #000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.22),inset -3px -3px 0 rgba(0,0,0,.4),0 0 20px rgba(139,77,255,.5)}
+.chip.red{background:#8a1c32;box-shadow:inset 3px 3px 0 rgba(255,255,255,.18),inset -3px -3px 0 rgba(0,0,0,.4),0 0 20px rgba(224,80,110,.5)}
+.chip[hidden]{display:none}
+
+/* Grote titels met glitch */
+.title{font:900 120px/1 var(--head);text-transform:uppercase;letter-spacing:-.01em;text-align:center;margin:0}
+.glitch{position:relative;color:#fff;animation:glow 6s ease-in-out infinite}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.glitch::before{color:#ff4d7a;clip-path:inset(0 0 55% 0);animation:glitchA 2.6s steps(1) infinite}
+.glitch::after{color:#a86bff;clip-path:inset(50% 0 0 0);animation:glitchB 2.2s steps(1) infinite}
+@keyframes glow{0%,100%{text-shadow:0 0 24px rgba(224,80,110,.45),0 6px 0 #000}50%{text-shadow:0 0 50px rgba(224,80,110,.85),0 0 90px rgba(139,77,255,.4),0 6px 0 #000}}
+@keyframes glitchA{0%,86%,100%{transform:translate(-3px,0);clip-path:inset(0 0 55% 0)}88%{transform:translate(-14px,-3px);clip-path:inset(10% 0 60% 0)}92%{transform:translate(9px,2px);clip-path:inset(35% 0 30% 0)}96%{transform:translate(-6px,0);clip-path:inset(0 0 70% 0)}}
+@keyframes glitchB{0%,80%,100%{transform:translate(3px,0);clip-path:inset(50% 0 0 0)}83%{transform:translate(15px,3px);clip-path:inset(65% 0 5% 0)}88%{transform:translate(-11px,0);clip-path:inset(40% 0 25% 0)}93%{transform:translate(6px,-2px);clip-path:inset(75% 0 0 0)}}
+
+.logo-big{display:block;margin:0 auto;width:760px;filter:drop-shadow(0 0 40px rgba(139,77,255,.6));animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-18px) rotate(1deg)}}
+.kicker{font:600 30px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--purple-300);text-align:center;margin:0}
+.center{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:26px}
+
+/* Aftelklok */
+.countdown{font:900 150px/1 var(--head);letter-spacing:.02em;color:#fff;text-shadow:0 0 40px rgba(139,77,255,.7),0 6px 0 #000;font-variant-numeric:tabular-nums}
+.dots span{display:inline-block;animation:dot 1.4s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{opacity:.2}30%{opacity:1}}
+
+/* Onderbalk met wisselende teksten */
+.ticker{position:absolute;left:0;right:0;bottom:0;height:80px;display:flex;align-items:center;gap:26px;padding:0 64px;background:rgba(7,5,11,.94);border-top:1px solid rgba(207,169,255,.25);box-shadow:inset 0 2px 0 rgba(139,77,255,.6),0 -20px 40px rgba(0,0,0,.45)}
+.ticker .tag{flex:none;font:700 18px var(--mono);letter-spacing:.18em;padding:7px 12px;background:#8a1c32;color:#fff}
+.ticker p{margin:0;font:600 28px var(--body);color:var(--ink);transition:opacity .5s,transform .5s}
+.ticker p.out{opacity:0;transform:translateY(12px)}
+.ticker .site{margin-left:auto;flex:none;font:600 20px var(--mono);letter-spacing:.06em;color:var(--purple-300)}
+
+/* Zijpaneel (1 cam) */
+.side{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.side .eyebrow{font:600 18px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--purple-300)}
+.side h2{margin:0;font:900 56px/1.02 var(--head);text-transform:uppercase}
+.side p{margin:0;font:500 24px/1.45 var(--body);color:var(--muted)}
+.rule{width:64px;height:4px;background:var(--purple-500);box-shadow:0 0 12px var(--purple-500)}
+
+/* Socials (outro) */
+.socials{display:flex;gap:40px;margin-top:10px}
+.social{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 40px;background:rgba(14,9,22,.88);border:2px solid #000;box-shadow:0 0 0 3px var(--purple-700),0 0 30px rgba(139,77,255,.35)}
+.social b{font:900 40px var(--head);text-transform:uppercase}
+.social span{font:600 26px var(--mono);color:var(--purple-300)}
+
+/* ===== Pakketten ===== */
+/* Deelnemers: paars (standaard). Organisatie: goud, met tabs en gouden accenten. */
+.pakket-deelnemer .org-only,.pakket-org .deel-only{display:none!important}
+
+.pakket-org .frame{--accent:var(--gold);--accent-hi:var(--gold-hi);
+  box-shadow:0 0 0 2px rgba(0,0,0,.85),0 0 0 6px var(--gold),0 0 0 8px var(--gold-hi),0 0 0 10px rgba(0,0,0,.7),0 18px 50px rgba(0,0,0,.6),0 0 46px 8px rgba(255,190,60,.35)}
+.pakket-deelnemer .nametag{border-left-color:var(--purple-500)}
+.pakket-deelnemer .nametag small{color:var(--purple-300)}
+.pakket-org .nametag{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(60,38,8,.96),rgba(9,6,14,.96) 70%)}
+
+.org-tab{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;height:38px;padding:0 18px 0 12px;font:800 20px var(--head);letter-spacing:.14em;text-transform:uppercase;color:#2b1a05;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 0 0 2px #000,0 0 24px rgba(255,190,60,.45)}
+.org-tab::before{content:"";width:14px;height:14px;background:#2b1a05;clip-path:polygon(50% 0,62% 38%,100% 38%,69% 62%,81% 100%,50% 76%,19% 100%,31% 62%,0 38%,38% 38%)}
+
+.badge-org{margin-left:6px;padding:4px 10px;font:800 16px var(--head);letter-spacing:.14em;text-transform:uppercase;color:#2b1a05;background:var(--gold)}
+.pakket-org .badge{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(255,190,60,.4)}
+.pakket-org .badge b i{color:var(--gold-hi)}
+
+.pakket-org .ticker{box-shadow:inset 0 3px 0 var(--gold),0 -20px 40px rgba(0,0,0,.45);background:linear-gradient(90deg,rgba(60,38,8,.95),rgba(7,5,11,.95) 45%)}
+.pakket-org .ticker .tag{background:var(--gold);color:#2b1a05}
+.pakket-org .ticker .site,.pakket-org .kicker,.pakket-org .side .eyebrow{color:var(--gold-hi)}
+.pakket-org .rule{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.pakket-org .chip{background:#7a5212;box-shadow:inset 3px 3px 0 rgba(255,255,255,.22),inset -3px -3px 0 rgba(0,0,0,.4),0 0 20px rgba(255,190,60,.45)}
+.pakket-org .social{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(255,190,60,.3)}
+.pakket-org .social span{color:var(--gold-hi)}
+.pakket-org .glitch{animation-name:glowGold}
+@keyframes glowGold{0%,100%{text-shadow:0 0 24px rgba(255,190,60,.45),0 6px 0 #000}50%{text-shadow:0 0 50px rgba(255,190,60,.85),0 0 90px rgba(217,160,58,.4),0 6px 0 #000}}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Rand om het hele scherm (game) */
+.screen-edge{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.8),inset 0 0 0 5px var(--purple-700),inset 0 0 30px rgba(139,77,255,.25)}
+.pakket-org .screen-edge{box-shadow:inset 0 0 0 3px rgba(0,0,0,.8),inset 0 0 0 6px var(--gold),inset 0 0 40px rgba(255,190,60,.3)}

@@ -1,0 +1,19 @@
+{
+  "pakket": {
+    "type": "dropdown",
+    "label": "Pakket",
+    "value": "deelnemer",
+    "options": { "deelnemer": "Deelnemer (paars)", "organisatie": "Organisatie (goud)" }
+  },
+  "duur": { "type": "number", "label": "Duur per alert (seconden)", "value": 7, "min": 3, "max": 20, "step": 1 },
+  "geluid": { "type": "sound-input", "label": "Geluid bij een alert (optioneel)", "value": "" },
+  "volume": { "type": "slider", "label": "Volume", "value": 50, "min": 0, "max": 100, "step": 1 },
+  "toonBericht": {
+    "type": "dropdown",
+    "label": "Bericht van kijker tonen (sub, bits, donatie)",
+    "value": "ja",
+    "options": { "ja": "Ja", "nee": "Nee" }
+  },
+  "minBits": { "type": "number", "label": "Minimaal aantal bits voor een alert", "value": 1, "min": 1, "step": 1 },
+  "minDonatie": { "type": "number", "label": "Minimale donatie voor een alert", "value": 0, "min": 0, "step": 0.5 }
+}
