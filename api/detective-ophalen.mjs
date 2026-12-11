@@ -29,8 +29,15 @@ export async function POST(request) {
     if ((await supa('is_beheerder', token)) !== true) return json({ fout: 'Alleen beheerders kunnen gokken ophalen.' }, 403);
   } catch { return json({ fout: 'Je inlog is verlopen. Log opnieuw in.' }, 401); }
 
-  const bot = process.env.DISCORD_BOT_TOKEN, kanaal = process.env.DETECTIVE_KANAAL;
-  if (!bot || !/^\d{15,22}$/.test(kanaal || '')) return json({ fout: 'DISCORD_BOT_TOKEN of DETECTIVE_KANAAL staat nog niet in Vercel (zie SETUP.md, 1j).' }, 500);
+  // spaties, aanhalingstekens of "Bot " ervoor maken niet uit; bij het kanaal mag ook de link naar het kanaal
+  const bot = String(process.env.DISCORD_BOT_TOKEN || '').trim().replace(/^["']|["']$/g, '').replace(/^Bot\s+/i, '');
+  const ruw = String(process.env.DETECTIVE_KANAAL || '').trim();
+  const kanaal = (ruw.match(/\d{15,22}(?!.*\d{15,22})/) || [''])[0];
+  const mist = [];
+  if (!bot) mist.push('DISCORD_BOT_TOKEN ontbreekt');
+  if (!ruw) mist.push('DETECTIVE_KANAAL ontbreekt');
+  else if (!kanaal) mist.push('DETECTIVE_KANAAL is geen kanaal-ID (alleen cijfers, bijvoorbeeld 1234567890123456789)');
+  if (mist.length) return json({ fout: 'Vercel: ' + mist.join(' en ') + '. Staat hij bij Production aangevinkt, en heb je daarna een Redeploy gedaan?' }, 500);
 
   const berichten = [];
   let voor = null;
