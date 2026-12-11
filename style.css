@@ -863,3 +863,32 @@ footer.foot{padding-bottom:84px}
 .lb-veer{position:absolute;left:28px;bottom:34px;width:54px;height:168px;transform:rotate(18deg);transform-origin:bottom center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
 .lb-inkt{position:absolute;left:8px;bottom:0;width:60px;height:66px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
 @media(max-width:899px){.lb-quill{display:none}}
+
+/* Logboek groter: het boek mag breder dan de rest van de pagina */
+.lb-boek{max-width:none}
+.lb-tafel{width:min(1400px,calc(100vw - 32px));margin-left:50%;translate:-50% 0}
+.lb-boekblok{max-width:1240px}
+.lb-pagina{min-height:720px;padding:36px 36px 24px;gap:14px}
+.lb-kop h3{font-size:2.1rem}
+.lb-paginanr{font-size:.95rem}
+.lb-naam{font-size:1.2rem}
+.lb-notitie{font-size:1.1rem;min-height:60px}
+.lb-item{grid-template-columns:56px 1fr;gap:12px}
+.lb-item .lb-hoofd{width:56px;height:56px}
+.lb-item .lb-hoofd img,.lb-item .lb-hoofd canvas{width:50px;height:50px}
+.lb-plus{font-size:1.05rem;padding:10px 14px}
+.lb-items{max-height:760px}
+.lb-pijl svg{width:66px;height:40px}
+.lb-quill{width:130px;height:300px}
+.lb-veer{width:64px;height:200px}
+.lb-inkt{width:70px;height:77px}
+@media(max-width:560px){.lb-tafel{width:calc(100vw - 16px)}.lb-pagina{min-height:520px;padding:24px 18px 18px}.lb-kop h3{font-size:1.6rem}}
+
+/* Logboek: lezen en bewerken per dag */
+.lb-knoppen{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lb-opslaan{background:#7fb05a;color:#1d2a12;border-color:#3f5f28;box-shadow:inset -3px -3px 0 #4f7a35,inset 3px 3px 0 #b5dc8c}
+.lb-opslaan:hover:not(:disabled){background:#8fc066}
+.lb-bewerken{background:transparent;box-shadow:none;border-style:dashed}
+.lb-tekst{margin:2px 0 0;font:500 1.1rem/1.5 'Pixelify Sans',var(--mono);color:var(--inkt);white-space:pre-wrap;overflow-wrap:anywhere}
+.lb-tekst.leeg{color:var(--inkt-2);font-style:italic}
+.lb-pagina.lb-bewerk{background-color:#f6ead0}

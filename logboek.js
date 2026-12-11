@@ -106,14 +106,19 @@
     if (datum) { const d = document.createElement('span'); d.className = 'lb-datum'; d.textContent = datum; kop.appendChild(d); }
     if (start && dag === vandaag()) { const v = document.createElement('span'); v.className = 'lb-vandaag'; v.textContent = 'Vandaag'; kop.appendChild(v); }
 
+    // Een pagina is te lezen, of (na Bewerken) aan te passen tot je op Opslaan klikt
+    const bewerk = bewerkDagen.has(dag);
+    blad.classList.toggle('lb-bewerk', bewerk);
+    bewaarders.set(dag, new Set());
+
     const lijst = document.createElement('ol');
     lijst.className = 'lb-items';
     const items = notities[dag] || [];
-    items.forEach(it => lijst.appendChild(itemVan(dag, it)));
+    items.forEach(it => lijst.appendChild(bewerk ? itemVan(dag, it) : leesItem(it)));
 
     const leeg = document.createElement('p');
     leeg.className = 'lb-leeg';
-    leeg.textContent = 'Nog niemand verdacht op deze dag.';
+    leeg.textContent = bewerk ? 'Nog niemand verdacht. Voeg hieronder een verdachte toe.' : 'Nog niemand verdacht op deze dag.';
     leeg.hidden = items.length > 0;
 
     const plus = document.createElement('button');
@@ -123,63 +128,59 @@
     if (plus.disabled) plus.textContent = 'Pagina vol (' + PER_PAGINA + ' verdachten)';
     plus.onclick = () => kiezer(dag);
 
+    const knoppen = document.createElement('div');
+    knoppen.className = 'lb-knoppen';
+    if (bewerk) {
+      const op = document.createElement('button');
+      op.type = 'button'; op.className = 'lb-plus lb-opslaan';
+      op.textContent = 'Opslaan';
+      op.onclick = async () => {
+        op.disabled = true; op.textContent = 'Opslaan…';
+        const goed = await Promise.all([...bewaarders.get(dag)].map(f => f()));
+        if (goed.includes(false)) { op.disabled = false; op.textContent = 'Opslaan'; zeg(`Dag ${dag} opslaan lukte niet helemaal. Probeer het opnieuw.`, true); return; }
+        bewerkDagen.delete(dag);
+        zeg(`Dag ${dag} is opgeslagen.`);
+        teken();
+      };
+      knoppen.append(plus, op);
+    } else {
+      const bw = document.createElement('button');
+      bw.type = 'button'; bw.className = 'lb-plus lb-bewerken';
+      bw.textContent = '✎ Bewerken';
+      bw.setAttribute('aria-label', 'Dag ' + dag + ' bewerken');
+      bw.onclick = () => {
+        bewerkDagen.add(dag); zeg(''); teken();
+        const eerst = $('lb-spread').querySelector(`[aria-label="Dag ${dag}"] .lb-notitie`);
+        if (eerst) eerst.focus();
+      };
+      knoppen.append(bw);
+    }
 
-    blad.append(kop, leeg, lijst, plus);
+    blad.append(kop, leeg, lijst, knoppen);
 
-    // Hoofdjes uit de lijst onder het boek hierheen slepen, of na het kiezen van een hoofdje op de pagina tikken
-    blad.dataset.dag = dag;
-    blad.addEventListener('dragover', e => { if (sleep) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; blad.classList.add('lb-drop'); } });
-    blad.addEventListener('dragleave', e => { if (!blad.contains(e.relatedTarget)) blad.classList.remove('lb-drop'); });
-    blad.addEventListener('drop', e => {
-      e.preventDefault(); blad.classList.remove('lb-drop');
-      const p = perSleutel[e.dataTransfer.getData('text/plain')] || sleep;
-      sleep = null;
-      if (p) voegToe(dag, p);
-    });
-    blad.addEventListener('click', e => {
-      if (!gekozen || e.target.closest('button, textarea, select, input')) return;
-      const p = gekozen; kiesUit(); voegToe(dag, p);
-    });
-    if (gekozen) blad.classList.add('lb-doel');
     return blad;
   }
 
-  // ---------- deelnemers onder het boek ----------
-  let sleep = null, gekozen = null;
-  function kiesUit() {
-    gekozen = null;
-    document.querySelectorAll('.lb-pool-knop[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-    document.querySelectorAll('.lb-pagina').forEach(b => b.classList.remove('lb-doel'));
-    $('lb-pool-uitleg').textContent = 'Sleep een hoofdje naar een pagina. Op je telefoon tik je op een hoofdje om het op de open pagina te zetten.';
+
+  const bewerkDagen = new Set(), bewaarders = new Map();
+
+  // Leesstand: hoofdje, naam en je notitie als tekst
+  function leesItem(it) {
+    const p = perSleutel[it.deelnemer];
+    const li = document.createElement('li');
+    li.className = 'lb-item lb-lees';
+    const rechts = document.createElement('div');
+    rechts.className = 'lb-rechts';
+    const naam = document.createElement('strong');
+    naam.className = 'lb-naam';
+    naam.textContent = p ? p.naam : 'Onbekende deelnemer';
+    const tekst = document.createElement('p');
+    tekst.className = 'lb-tekst' + (it.notitie ? '' : ' leeg');
+    tekst.textContent = it.notitie || 'Nog geen notitie.';
+    rechts.append(naam, tekst);
+    li.append(hoofdje(p), rechts);
+    return li;
   }
-  function vulPool() {
-    const q = $('lb-pool-zoek').value.trim().toLowerCase();
-    const lijst = mensen.filter(p => !q || p.naam.toLowerCase().includes(q) || (p.minecraft || '').toLowerCase().includes(q));
-    $('lb-pool').replaceChildren(...lijst.map(p => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'lb-pool-knop'; b.draggable = true;
-      b.setAttribute('aria-pressed', 'false');
-      b.title = p.naam;
-      const n = document.createElement('span'); n.className = 'lb-pool-naam'; n.textContent = p.naam;
-      b.append(hoofdje(p), n);
-      b.addEventListener('dragstart', e => { sleep = p; kiesUit(); e.dataTransfer.setData('text/plain', p.key); e.dataTransfer.effectAllowed = 'copy'; b.classList.add('lb-sleept'); });
-      b.addEventListener('dragend', () => { sleep = null; b.classList.remove('lb-sleept'); document.querySelectorAll('.lb-drop').forEach(x => x.classList.remove('lb-drop')); });
-      b.addEventListener('click', () => {
-        // één pagina in beeld (telefoon): meteen erop zetten; twee pagina's: kies daarna de pagina
-        if (!breed.matches) { voegToe(pagina, p); return; }
-        if (gekozen === p) { kiesUit(); return; }
-        kiesUit();
-        gekozen = p; b.setAttribute('aria-pressed', 'true');
-        document.querySelectorAll('.lb-pagina').forEach(x => x.classList.add('lb-doel'));
-        $('lb-pool-uitleg').textContent = `${p.naam} gekozen. Klik nu op de pagina waar je ${p.naam} wilt zetten.`;
-      });
-      li.appendChild(b);
-      return li;
-    }));
-  }
-  $('lb-pool-zoek').addEventListener('input', vulPool);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && gekozen) kiesUit(); });
 
   function itemVan(dag, it) {
     const p = perSleutel[it.deelnemer];
@@ -211,14 +212,16 @@
     let timer = null, laatst = tekst.value;
     const bewaar = async () => {
       clearTimeout(timer);
-      if (tekst.value === laatst) return;
+      if (tekst.value === laatst) return true;
       const waarde = tekst.value; laatst = waarde; it.notitie = waarde;
       status.textContent = 'Opslaan…';
       const { error } = await opslag.wijzigen(dag, it.deelnemer, waarde);
       status.textContent = error ? 'Niet opgeslagen' : 'Opgeslagen';
       status.classList.toggle('fout', !!error);
       if (error) laatst = null;
+      return !error;
     };
+    bewaarders.get(dag).add(bewaar);
     tekst.addEventListener('input', () => { status.textContent = ''; clearTimeout(timer); timer = setTimeout(bewaar, 900); });
     tekst.addEventListener('blur', bewaar);
 
@@ -304,7 +307,6 @@
     $('lb-login').hidden = true;
     boek.hidden = false;
     teken();
-    vulPool();
   }
 
   if (demo) { openBoek(); return; }
