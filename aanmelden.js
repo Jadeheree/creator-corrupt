@@ -71,7 +71,7 @@
     aanmelding = null;
     if (!sessie) return;
     const { data, error } = await db.from('aanmeldingen')
-      .select('naam, minecraft, discord, kanaal, camera, status, aangemaakt_op')
+      .select('naam, minecraft, discord, kanaal, camera, status, voorwaarden_akkoord, voorwaarden_versie, aangemaakt_op')
       .eq('user_id', sessie.user.id).maybeSingle();
     if (error) { zeg('Je aanmelding ophalen lukte niet. Vernieuw de pagina.', true); return; }
     aanmelding = data;
@@ -82,6 +82,13 @@
     geaccepteerd: 'Geaccepteerd! Plan hieronder je introductiecall',
     afgewezen: 'Helaas, je bent deze keer niet gekozen'
   };
+
+  const fmtDatum = t => new Date(t).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'long', year: 'numeric' });
+  function regelsTekst(a) {
+    if (!a.voorwaarden_akkoord) return 'Niet geaccepteerd';
+    const oud = cfg.voorwaardenVersie && a.voorwaarden_versie !== cfg.voorwaardenVersie;
+    return `Geaccepteerd op ${fmtDatum(a.aangemaakt_op)} (versie ${a.voorwaarden_versie})` + (oud ? '. Let op: de regels zijn sindsdien aangepast.' : '');
+  }
 
   function toonGegevens() {
     $('gegevens-slot').hidden = !!sessie;
@@ -98,7 +105,8 @@
       ...rij('Minecraft', aanmelding.minecraft),
       ...rij('Discord', aanmelding.discord),
       ...rij('Kanaal', aanmelding.kanaal),
-      ...rij('Camera', aanmelding.camera ? 'Ja' : 'Nee')
+      ...rij('Camera', aanmelding.camera ? 'Ja' : 'Nee'),
+      ...rij('Regels', regelsTekst(aanmelding))
     );
   }
 
@@ -155,8 +163,20 @@
       $('regels-hint').textContent = 'Je hebt de regels gelezen. Zet het vinkje hieronder om akkoord te geven.';
       $('regels-hint').classList.add('ok');
     }
+    regelStatus();
   }
   regelsBox.addEventListener('scroll', regelsGelezen, { passive: true });
+  form.regels.addEventListener('change', regelStatus);
+  function regelStatus() {
+    const s = form.regels.disabled ? 'lezen' : form.regels.checked ? 'akkoord' : 'gelezen';
+    const volg = ['lezen', 'gelezen', 'akkoord'], i = volg.indexOf(s);
+    document.querySelectorAll('#regel-status li').forEach((li, k) => {
+      li.classList.toggle('klaar', k < i || (s === 'akkoord' && k === i));
+      li.classList.toggle('nu', k === i && s !== 'akkoord');
+    });
+    $('regel-status').dataset.s = s;
+  }
+  regelStatus();
   new MutationObserver(regelsGelezen).observe(form, { attributes: true, attributeFilter: ['hidden'] });
 
   // ---------- introductiecall (na acceptatie) ----------

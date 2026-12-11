@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-6">
+<link rel="stylesheet" href="style.css?v=20261211-7">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -102,6 +102,15 @@
             <h4 id="regels-t">Regels en voorwaarden</h4>
             <a href="regels.pdf" download="Creator Corrupt - Regels en voorwaarden.pdf">Download als PDF</a>
           </div>
+          <div class="aan-let-op" role="note">
+            <strong>Echt, echt, echt belangrijk: lees dit helemaal!</strong>
+            <p>Deze regels komen later terug, dus zorg dat je ze goed kent. Neem er rustig de tijd voor voordat je akkoord geeft.</p>
+          </div>
+          <ol class="regel-status" id="regel-status" aria-label="Status regels">
+            <li data-s="lezen">Lezen</li>
+            <li data-s="gelezen">Gelezen</li>
+            <li data-s="akkoord">Akkoord</li>
+          </ol>
           <div class="aan-regels" id="aan-regels" tabindex="0" aria-label="Regels en voorwaarden, scrollbaar">
           <p class="intro">Dit document geldt voor iedereen die zich aanmeldt voor of meedoet aan Creator Corrupt. Door je aan te melden ga je akkoord met alles hieronder.</p>
         
@@ -199,7 +208,7 @@
     <!-- Stap 3: spot in de lobby -->
     <section class="aan-card" id="stap-spot" aria-labelledby="stap-spot-t" hidden>
       <header class="aan-card-head"><span class="aan-nr">03</span><h3 id="stap-spot-t">Spot kiezen</h3></header>
-      <p>Kies één spot in de lobby. Je keuze is <b>definitief</b>: daarna kun je niet meer wisselen en is de spot voor niemand anders beschikbaar.</p>
+      <p>Kies één spot in de lobby. Op die plek komt <b>jouw skin in de lobby</b> te staan. Je keuze is <b>definitief</b>: daarna kun je niet meer wisselen en is de spot voor niemand anders beschikbaar.</p>
       <p class="aan-lock" id="spot-slot">Meld je eerst aan in stap 2 om een spot te kiezen. De lijst kun je al wel bekijken.</p>
       <p class="aan-mijn" id="spot-mijn" hidden></p>
 
@@ -230,7 +239,7 @@
     <dialog class="aan-dialog" id="spot-dialog" aria-labelledby="spot-dialog-t">
       <form method="dialog">
         <h3 id="spot-dialog-t">Spot <span id="spot-dialog-nr"></span> kiezen?</h3>
-        <p>Je kiest <b id="spot-dialog-naam"></b>. Dit is definitief: je kunt daarna niet meer wisselen.</p>
+        <p>Je kiest <b id="spot-dialog-naam"></b>. Hier komt jouw skin in de lobby te staan. Dit is definitief: je kunt daarna niet meer wisselen.</p>
         <div class="aan-dialog-knoppen">
           <button class="btn btn-ghost" value="nee">Annuleren</button>
           <button class="btn" value="ja" id="spot-dialog-ja">Ja, deze spot</button>
@@ -275,6 +284,6 @@
 <script src="config.js?v=20261211-4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-4"></script>
-<script src="aanmelden.js?v=20261211-6"></script>
+<script src="aanmelden.js?v=20261211-7"></script>
 </body>
 </html>

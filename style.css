@@ -652,3 +652,22 @@ footer.foot{padding-bottom:84px}
 .adm-form input{font:inherit;color:var(--ink);background:rgba(7,5,11,.7);border:1px solid var(--line-2);padding:8px 10px}
 .adm-oud td{opacity:.5}
 .adm-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;margin-top:0}.adm-stats li{border-bottom:1px solid var(--line)}
+
+/* Regels: waarschuwing en status */
+.aan-let-op{border:2px solid #e0b341;background:rgba(224,179,65,.1);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.aan-let-op strong{display:block;color:#f2c94c;font-size:1.05rem;text-transform:uppercase;letter-spacing:.02em}
+.aan-let-op p{margin:6px 0 0;color:var(--ink)}
+.regel-status{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 12px;counter-reset:rs}
+.regel-status li{flex:1;counter-increment:rs;text-align:center;font-size:.85rem;padding:7px 6px;border:1px solid rgba(255,255,255,.15);border-radius:6px;color:var(--muted,#9a93a8)}
+.regel-status li::before{content:counter(rs) ". "}
+.regel-status li.nu{border-color:#e0b341;color:#f2c94c;font-weight:700}
+.regel-status li.klaar{border-color:#3fb37f;color:#5ed39b;font-weight:700}
+.regel-status li.klaar::before{content:"\2713  "}
+
+/* Spots: gelijke hoogte en uitgelijnde nummers */
+.spot-grid{grid-auto-rows:1fr;align-items:stretch}
+.spot-grid>li{display:flex}
+.spot{height:100%;min-height:64px;grid-template-columns:2.2em 1fr;align-content:center}
+.spot-nr{text-align:center;align-self:center}
+.spot-naam,.spot-st{align-self:end}
+.spot-st{align-self:start}

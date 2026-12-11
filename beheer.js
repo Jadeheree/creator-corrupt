@@ -107,7 +107,7 @@
         loadTijden();
       };
       st.appendChild(sel);
-      tr.append(td(fmtDate(r.aangemaakt_op), 'nowrap'), st, td(r.naam), td(r.twitch || '–'), td(spotVan(r) || '–'), td(r.minecraft), td(r.discord), td(r.email), kanaal, td(r.microfoon ? 'Ja' : 'Nee'), td(r.camera ? 'Ja' : 'Nee'), del);
+      tr.append(td(fmtDate(r.aangemaakt_op), 'nowrap'), st, td(r.naam), td(r.twitch || '–'), td(spotVan(r) || '–'), td(r.minecraft), td(r.discord), td(r.email), kanaal, td(r.microfoon ? 'Ja' : 'Nee'), td(r.camera ? 'Ja' : 'Nee'), td(r.voorwaarden_akkoord ? 'Ja (' + (r.voorwaarden_versie || '?') + ')' : 'Nee', 'nowrap'), del);
       return tr;
     }));
   }
