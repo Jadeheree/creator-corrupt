@@ -502,7 +502,11 @@
   async function beheerCheck() {
     if (!sessie) return false;
     const { data, error } = await db.from('beheerders').select('naam').eq('user_id', sessie.user.id).maybeSingle();
-    const isBeheer = !!(data && !error);
+    let isBeheer = !!(data && !error);
+    if (!isBeheer) {   // staff gaat ook meteen naar beheer
+      const s = await db.from('staff').select('naam').eq('user_id', sessie.user.id).maybeSingle();
+      isBeheer = !!(s.data && !s.error);
+    }
     try { localStorage.setItem('cc-beheer', isBeheer ? '1' : '0'); } catch {}
     if (isBeheer && !alsCreator) { location.replace('beheer.html'); return true; }
     $('aan-beheer').hidden = !isBeheer;

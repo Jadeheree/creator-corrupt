@@ -76,6 +76,20 @@ De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen e
 2. Creators kunnen tot 6 socials toevoegen (YouTube, TikTok, Instagram, Kick, X, Twitch of Anders) en hun gegevens later aanpassen met **Gegevens aanpassen**. Status en akkoord op de regels kunnen ze niet zelf veranderen.
 3. In het logboek past nu iedereen (60) op een pagina. Onder het boek staan alle deelnemers om naar een pagina te slepen.
 
+## 1h. Meldingen in Discord (onderdeel 9)
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel9.sql` uit.
+2. Discord: kanaal > **Kanaal bewerken > Integraties > Webhooks > Nieuwe webhook** > **Webhook-URL kopiëren**.
+3. Discord: zet **Gebruikersinstellingen > Geavanceerd > Ontwikkelaarsmodus** aan. Ga naar **Serverinstellingen > Rollen**, klik rechts op de organisatie-rol > **Rol-ID kopiëren**.
+4. Voer het stukje onderaan `supabase-onderdeel9.sql` uit met je eigen webhook-link en rol-ID, en daarna `select public.discord_test();`.
+5. Meldingen: paars = nieuwe aanmelding, geel = vraag of opmerking, blauw = introductiecall ingepland, grijs = call geannuleerd, groen = spot geclaimd.
+   De webhook-link staat alleen in de database. Zet hem nooit in de website of in GitHub.
+
+## 1i. Staff en testmelding (onderdeel 10)
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel10.sql` uit.
+2. Laat iemand één keer met Twitch op de site inloggen. Voeg diegene dan in **Beheer > Staff** toe met de Twitch-naam en vink aan wat diegene mag zien.
+3. Staff kan alleen kijken en niets aanpassen. Dat wordt in de database afgedwongen.
+4. Voer ook `supabase-onderdeel11.sql` uit. De knop **Testmeldingen naar Discord** in **Beheer > Overzicht** stuurt dan een voorbeeld van elke soort melding.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

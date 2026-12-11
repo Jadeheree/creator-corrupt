@@ -26,12 +26,22 @@
   const TIERS = ['', 'Zeker corrupt', 'Verdacht', 'Twijfel', 'Vertrouw ik wel', 'Zeker creator'];
   const fmtDate = s => new Date(s).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+  // Rol: beheerders zien en doen alles; staff ziet alleen de onderdelen die een beheerder aanzet, en kan niets aanpassen
+  let rol = 'beheer', rechten = new Set();
+  const mag = r => rol === 'beheer' || rechten.has(r);
+  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['overlays', 'Overlays']];
+
   async function show() {
     const { data: { session } } = await db.auth.getSession();
     if (!session) { app.hidden = true; loginForm.hidden = false; return; }
     const { data: me, error } = await db.from('beheerders').select('naam').eq('user_id', session.user.id).maybeSingle();
-    try { localStorage.setItem('cc-beheer', me && !error ? '1' : '0'); } catch {}
+    let staff = null;
     if (error || !me) {
+      const r = await db.from('staff').select('naam, rechten').eq('user_id', session.user.id).maybeSingle();
+      if (!r.error) staff = r.data;
+    }
+    try { localStorage.setItem('cc-beheer', (me && !error) || staff ? '1' : '0'); } catch {}
+    if ((error || !me) && !staff) {
       app.hidden = true; loginForm.hidden = true;
       say('Je bent ingelogd als ' + twitchNaam(session.user) + ', maar dit Twitch-account heeft geen toegang tot beheer.', true);
       const out = document.createElement('button'); out.className = 'btn btn-ghost'; out.textContent = 'Uitloggen';
@@ -39,13 +49,34 @@
       msg.after(out);
       return;
     }
+    rol = staff && !(me && !error) ? 'staff' : 'beheer';
+    rechten = new Set(staff ? staff.rechten || [] : []);
+    document.body.classList.toggle('adm-alleen-lezen', rol === 'staff');
+
+    // Alleen de tabbladen die je mag zien
+    const tabs = [...document.querySelectorAll('.adm-tabs button')];
+    tabs.forEach(b => { b.hidden = b.dataset.tab === 'staff' ? rol !== 'beheer' : !mag(b.dataset.tab); });
+    const eerste = tabs.find(b => !b.hidden);
+    if (eerste) eerste.click(); else document.querySelectorAll('.adm-panel').forEach(p => { p.hidden = true; });
+
     loginForm.hidden = true; app.hidden = false; say('');
-    $('adm-name').textContent = me.naam + ' (Twitch: ' + twitchNaam(session.user) + ')';
-    $('adm-intro').textContent = 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots en de stream-overlays.';
-    await Promise.all([loadAanmeldingen(), loadTier()]);
-    await loadSpots();
-    await loadTijden();
-    await loadOpmerkingen();
+    const naam = rol === 'beheer' ? me.naam : staff.naam;
+    $('adm-name').textContent = naam + (rol === 'staff' ? ' (staff)' : '') + ' · Twitch: ' + twitchNaam(session.user);
+    $('adm-intro').textContent = rol === 'beheer'
+      ? 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots, staff en de stream-overlays.'
+      : 'Je bent staff. Je ziet alleen wat de beheerders voor je hebben aangezet, en je kunt niets aanpassen.';
+    if (!eerste) { say('Er staat nog niets voor je aan. Vraag een beheerder om onderdelen voor je aan te zetten.'); return; }
+
+    if (mag('aanmeldingen')) await loadAanmeldingen();
+    else {
+      // staff zonder aanmeldingen ziet wel van wie een opmerking, afspraak of spot is
+      const { data } = await db.rpc('staff_namen');
+      rows = data || [];
+    }
+    if (mag('spots')) await loadSpots();
+    if (mag('afspraken')) await loadTijden();
+    if (mag('opmerkingen')) await loadOpmerkingen();
+    if (rol === 'beheer') await loadStaff();
   }
 
   // Inloggen / uitloggen
@@ -99,6 +130,7 @@
       const sel = el('select', 'adm-status'); sel.setAttribute('aria-label', 'Status van ' + r.naam);
       [['nieuw', 'Nieuw'], ['geaccepteerd', 'Geaccepteerd'], ['afgewezen', 'Afgewezen']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sel.appendChild(o); });
       sel.value = r.status || 'nieuw';
+      sel.disabled = rol === 'staff';
       sel.onchange = async () => {
         const oud = r.status || 'nieuw', nieuw = sel.value;
         if (oud === 'geaccepteerd' && nieuw !== 'geaccepteerd' && !confirm(`${r.naam} is niet meer geaccepteerd? Een geplande introductiecall vervalt dan.`)) { sel.value = oud; return; }
@@ -137,13 +169,13 @@
       }
       rij('Microfoon / camera', (r.microfoon ? 'Ja' : 'Nee') + ' / ' + (r.camera ? 'Ja' : 'Nee'));
       rij('Regels', r.voorwaarden_akkoord ? 'Akkoord (versie ' + (r.voorwaarden_versie || '?') + ')' : 'Niet akkoord');
-      rij('Spot', spotVan(r) || 'Nog niet gekozen');
-      rij('Introductiecall', afspraakVan(r) || (r.status === 'geaccepteerd' ? 'Nog niet ingepland' : '–'));
+      if (mag('spots')) rij('Spot', spotVan(r) || 'Nog niet gekozen');
+      if (mag('afspraken')) rij('Introductiecall', afspraakVan(r) || (r.status === 'geaccepteerd' ? 'Nog niet ingepland' : '–'));
       kaart.append(kop, dl);
 
       // opmerkingen van deze creator
       const eigen = opmVan(r);
-      if (eigen.length) {
+      if (eigen.length && mag('opmerkingen')) {
         const nieuw = eigen.filter(o => !o.gelezen).length;
         const b = el('button', 'adm-kaart-opm' + (nieuw ? ' nieuw' : ''), `${eigen.length} opmerking${eigen.length === 1 ? '' : 'en'}` + (nieuw ? `, ${nieuw} nieuw` : '') + ' · bekijk');
         b.type = 'button';
@@ -155,7 +187,81 @@
   }
   $('adm-filter').addEventListener('change', renderRows);
   $('adm-search').addEventListener('input', renderRows);
-  $('adm-refresh').addEventListener('click', async () => { await loadAanmeldingen(); loadTier(); loadSpots(); loadTijden(); loadOpmerkingen(); });
+  $('adm-refresh').addEventListener('click', async () => {
+    if (mag('aanmeldingen')) await loadAanmeldingen();
+    if (mag('spots')) loadSpots();
+    if (mag('afspraken')) loadTijden();
+    if (mag('opmerkingen')) loadOpmerkingen();
+    if (rol === 'beheer') loadStaff();
+  });
+
+  // Testmelding naar Discord (alleen beheerders)
+  $('adm-test-discord').addEventListener('click', async e => {
+    const knop = e.currentTarget; knop.disabled = true;
+    const { data, error } = await db.rpc('discord_test');
+    knop.disabled = false;
+    if (error) { say(/discord_test|does not exist|404/i.test(error.message || '') ? 'De testmeldingen werken pas als supabase-onderdeel10.sql en 11 zijn uitgevoerd.' : 'Testmelding versturen lukte niet.', true); return; }
+    say(data || 'Testmeldingen verstuurd.');
+  });
+
+  // Staff: toevoegen op Twitch-naam, per persoon aanzetten wat hij mag zien, en weer verwijderen
+  let staffLijst = [];
+  async function loadStaff() {
+    const { data, error } = await db.from('staff').select('user_id, naam, rechten, toegevoegd_op').order('naam');
+    if (error) { $('adm-staff').replaceChildren(); $('adm-staff-count').textContent = 'Staff laden lukte niet. Is supabase-onderdeel10.sql uitgevoerd?'; return; }
+    staffLijst = data || [];
+    $('adm-staff-count').textContent = staffLijst.length ? `${staffLijst.length} staff` : 'Nog geen staff toegevoegd.';
+    $('adm-staff').replaceChildren(...staffLijst.map(s => {
+      const tr = document.createElement('tr');
+      const naam = el('td', null, s.naam);
+      const zien = el('td');
+      const vakjes = el('div', 'adm-rechten');
+      RECHTEN.forEach(([k, t]) => {
+        const lab = el('label', 'check adm-recht');
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = (s.rechten || []).includes(k);
+        cb.setAttribute('aria-label', `${s.naam} mag ${t} zien`);
+        cb.onchange = async () => {
+          const nieuw = RECHTEN.map(([x]) => x).filter(x => x === k ? cb.checked : (s.rechten || []).includes(x));
+          cb.disabled = true;
+          const { error } = await db.from('staff').update({ rechten: nieuw }).eq('user_id', s.user_id);
+          cb.disabled = false;
+          if (error) { cb.checked = !cb.checked; say('Opslaan lukte niet.', true); return; }
+          s.rechten = nieuw; say(`${s.naam}: ${t} staat ${cb.checked ? 'aan' : 'uit'}.`);
+        };
+        lab.append(cb, el('span', null, t));
+        vakjes.append(lab);
+      });
+      zien.append(vakjes);
+      const acties = el('td');
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm(`${s.naam} als staff verwijderen? Diegene kan dan niet meer op de beheerpagina.`)) return;
+        const { error } = await db.from('staff').delete().eq('user_id', s.user_id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        loadStaff();
+      };
+      acties.append(del);
+      tr.append(naam, zien, acties);
+      return tr;
+    }));
+  }
+  $('adm-staff-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const veld = e.target.twitch, naam = veld.value.trim().replace(/^@/, '');
+    if (!naam) return;
+    const knop = e.target.querySelector('button'); knop.disabled = true;
+    const { error } = await db.rpc('staff_toevoegen', { p_twitch: naam });
+    knop.disabled = false;
+    if (error) {
+      const m = error.message || '';
+      say(m.includes('niet_gevonden') ? `${naam} is niet gevonden. Laat diegene eerst één keer met Twitch inloggen op de site, en probeer het dan opnieuw.`
+        : m.includes('is_beheerder') ? `${naam} is al beheerder.` : 'Toevoegen lukte niet.', true);
+      return;
+    }
+    veld.value = '';
+    say(`${naam} is toegevoegd als staff. Zet hieronder aan wat diegene mag zien.`);
+    loadStaff();
+  });
 
   // CSV downloaden (met bescherming tegen formules in Excel)
   $('adm-csv').addEventListener('click', () => {

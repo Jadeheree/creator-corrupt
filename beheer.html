@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-15">
+<link rel="stylesheet" href="style.css?v=20261211-18">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -63,6 +63,7 @@
         <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
         <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
         <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
+        <button type="button" role="tab" data-tab="staff" aria-selected="false">Staff</button>
       </nav>
 
       <section class="adm-panel" data-panel="overzicht">
@@ -75,6 +76,10 @@
           <li><strong id="st-spots">–</strong><span>Spots bezet</span></li>
         </ul>
         <p class="adm-note">Laatste aanmelding: <span id="st-laatste">–</span></p>
+        <div class="adm-alleen-beheer adm-discord">
+          <button class="btn btn-ghost" type="button" id="adm-test-discord">Testmeldingen naar Discord</button>
+          <span class="adm-note">Stuurt een voorbeeld van elke soort melding (aanmelding, opmerking, call ingepland, call geannuleerd, spot) naar jullie Discord-kanaal.</span>
+        </div>
       </section>
 
       <section class="adm-panel" data-panel="aanmeldingen" hidden>
@@ -132,6 +137,21 @@
         <p class="adm-note">Spotnamen aanpassen: Supabase > Table Editor > spots, kolom naam.</p>
       </section>
 
+      <section class="adm-panel" data-panel="staff" hidden>
+        <p class="adm-note">Staff logt met Twitch in op deze pagina en ziet alleen de onderdelen die je hieronder aanzet. Staff kan alleen kijken: niets accepteren, verwijderen of toevoegen. Iemand toevoegen kan pas als diegene één keer met Twitch op de site heeft ingelogd.</p>
+        <form class="adm-form" id="adm-staff-form">
+          <label>Twitch-naam<input type="text" name="twitch" required maxlength="60" autocomplete="off" placeholder="bijvoorbeeld bintje__"></label>
+          <button class="btn" type="submit">Staff toevoegen</button>
+        </form>
+        <p class="adm-count" id="adm-staff-count"></p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Naam</th><th>Mag zien</th><th></th></tr></thead>
+            <tbody id="adm-staff"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="adm-panel" data-panel="overlays" hidden>
         <p>Alle stream-overlays (intro, outro, 1 cam, 2 cams en game) met links voor OBS.</p>
         <a class="btn" href="overlay/index.html?pakket=organisatie" target="_blank" rel="noopener">Open overlays</a>
@@ -153,6 +173,6 @@
 <script src="config.js?v=20261211-5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261211-10"></script>
+<script src="beheer.js?v=20261211-12"></script>
 </body>
 </html>
