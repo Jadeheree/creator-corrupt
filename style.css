@@ -715,3 +715,4 @@ footer.foot{padding-bottom:84px}
 .adm-klein{padding:5px 10px;font-size:.82rem}
 @media(max-width:560px){.adm-kaarten{grid-template-columns:1fr}.adm-kaart-info{grid-template-columns:1fr}}
 .adm-tools .check{margin:0;white-space:nowrap}
+.foot-cc{margin-top:12px}

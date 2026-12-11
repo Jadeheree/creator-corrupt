@@ -770,3 +770,24 @@ const music = (() => {
   try { wanted = localStorage.getItem('cc-music') === 'on'; } catch {}
   if (wanted) { addEventListener('pointerdown', resume); addEventListener('keydown', resume); }
 })();
+
+// Socials van Creator Corrupt zelf, onderaan elke pagina.
+// Zet hier de volledige link (beginnend met https://). Een knop verschijnt pas als er een link staat.
+const CC_SOCIALS = {
+  instagram: '',  // bijvoorbeeld 'https://www.instagram.com/creatorcorrupt'
+  tiktok: '',     // bijvoorbeeld 'https://www.tiktok.com/@creatorcorrupt'
+  youtube: ''     // bijvoorbeeld 'https://www.youtube.com/@creatorcorrupt'
+};
+(function socials() {
+  const plek = document.getElementById('cc-socials');
+  if (!plek) return;
+  const namen = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+  const links = Object.keys(namen).filter(k => /^https:\/\/\S+$/i.test((CC_SOCIALS[k] || '').trim())).map(k => {
+    const a = document.createElement('a');
+    a.href = CC_SOCIALS[k].trim(); a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = namen[k];
+    return a;
+  });
+  plek.replaceChildren(...links);
+  plek.hidden = !links.length;
+})();
