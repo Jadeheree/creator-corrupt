@@ -71,21 +71,29 @@
     aanmelding = null;
     if (!sessie) return;
     const { data, error } = await db.from('aanmeldingen')
-      .select('naam, minecraft, discord, kanaal, camera, aangemaakt_op')
+      .select('naam, minecraft, discord, kanaal, camera, status, aangemaakt_op')
       .eq('user_id', sessie.user.id).maybeSingle();
     if (error) { zeg('Je aanmelding ophalen lukte niet. Vernieuw de pagina.', true); return; }
     aanmelding = data;
   }
+
+  const STATUS = {
+    nieuw: 'Binnen, we bekijken je aanmelding',
+    geaccepteerd: 'Geaccepteerd! Plan hieronder je introductiecall',
+    afgewezen: 'Helaas, je bent deze keer niet gekozen'
+  };
 
   function toonGegevens() {
     $('gegevens-slot').hidden = !!sessie;
     form.hidden = !sessie || !!aanmelding;
     $('gegevens-klaar').hidden = !aanmelding;
     if (sessie && !aanmelding && !form.kanaal.value) form.kanaal.value = 'https://www.twitch.tv/' + twitchNaam();
+    toonAfspraak();
     if (!aanmelding) return;
     const rij = (k, v) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; return [dt, dd]; };
+    $('gegevens-klaar').dataset.status = aanmelding.status || 'nieuw';
     $('gegevens-klaar').replaceChildren(
-      ...rij('Status', 'Je aanmelding is binnen'),
+      ...rij('Status', STATUS[aanmelding.status] || STATUS.nieuw),
       ...rij('Naam', aanmelding.naam),
       ...rij('Minecraft', aanmelding.minecraft),
       ...rij('Discord', aanmelding.discord),
@@ -101,6 +109,11 @@
     velden.forEach(f => f.classList.toggle('invalid', !f.checkValidity()));
     const fout = velden.find(f => !f.checkValidity());
     if (fout) { formZeg('Vul alle verplichte velden goed in.', true); fout.focus(); return; }
+    if (!form.regels.checked) {
+      formZeg(form.regels.disabled ? 'Lees eerst de regels en voorwaarden en geef daarna akkoord.' : 'Geef akkoord op de regels en voorwaarden.', true);
+      (form.regels.disabled ? $('aan-regels') : form.regels).focus();
+      return;
+    }
     if (form.website.value) { formZeg('Bedankt! Je aanmelding is binnen.'); return; }   // spambot
 
     const knop = form.querySelector('button[type=submit]'); knop.disabled = true;
@@ -126,11 +139,120 @@
     }
     formZeg('');
     await laadAanmelding();
+    await laadTijden();
     alles();
     zeg('Bedankt! Je aanmelding is binnen. Kies nu je spot in de lobby.');
     $('stap-spot').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   form.addEventListener('input', e => e.target.classList.remove('invalid'));
+
+  // Regels: akkoord geven kan pas als je tot het einde hebt gescrold
+  const regelsBox = $('aan-regels');
+  function regelsGelezen() {
+    if (!form.regels.disabled || !regelsBox.offsetParent || !regelsBox.scrollHeight) return;   // alleen als de regels echt te zien zijn
+    if (regelsBox.scrollTop + regelsBox.clientHeight >= regelsBox.scrollHeight - 24) {
+      form.regels.disabled = false;
+      $('regels-hint').textContent = 'Je hebt de regels gelezen. Zet het vinkje hieronder om akkoord te geven.';
+      $('regels-hint').classList.add('ok');
+    }
+  }
+  regelsBox.addEventListener('scroll', regelsGelezen, { passive: true });
+  new MutationObserver(regelsGelezen).observe(form, { attributes: true, attributeFilter: ['hidden'] });
+
+  // ---------- introductiecall (na acceptatie) ----------
+  let tijden = [], lijstOpen = false;
+  const fmtTijd = t => new Date(t).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const fmtDag = t => new Date(t).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtUur = t => new Date(t).toLocaleTimeString('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
+
+  async function laadTijden() {
+    tijden = [];
+    if (!aanmelding || aanmelding.status !== 'geaccepteerd') return;
+    const { data, error } = await db.rpc('afspraak_tijden_lijst');
+    if (error) { $('afspraak-tekst').textContent = 'De tijden laden lukte niet. Vernieuw de pagina.'; return; }
+    tijden = data || [];
+  }
+
+  function toonAfspraak() {
+    const blok = $('afspraak');
+    blok.hidden = !aanmelding;
+    if (!aanmelding) return;
+    const ok = aanmelding.status === 'geaccepteerd';
+    const mijn = tijden.find(t => t.van_mij);
+    const vrij = tijden.filter(t => !t.bezet);
+    const plan = $('afspraak-plan');
+
+    $('afspraak-tekst').textContent = !ok
+      ? (aanmelding.status === 'afgewezen' ? 'Je aanmelding is niet geaccepteerd, dus er is geen introductiecall.' : 'Zodra we je aanmelding hebben geaccepteerd, kun je hier een afspraak met ons inplannen voor de introductiecall.')
+      : mijn ? 'Je afspraak staat. Tot dan!' : vrij.length ? 'Kies een moment voor de introductiecall met ons.' : 'Er zijn nu geen vrije tijden. Kijk later nog eens, we zetten er nieuwe klaar.';
+    $('afspraak-mijn').hidden = !mijn;
+    if (mijn) $('afspraak-mijn').textContent = `Je afspraak: ${fmtTijd(mijn.begint_op)} (${mijn.duur_min} minuten).`;
+    plan.hidden = !!mijn || aanmelding.status === 'afgewezen';
+    plan.disabled = !ok || !vrij.length;
+    plan.textContent = lijstOpen ? 'Tijden verbergen' : 'Plan een afspraak met ons';
+    plan.setAttribute('aria-expanded', String(lijstOpen));
+    $('afspraak-annuleer').hidden = !mijn || new Date(mijn.begint_op) <= new Date();
+    $('afspraak-lijst').hidden = !ok || !!mijn || !lijstOpen;
+
+    if (!ok || mijn || !lijstOpen) return;
+    const perDag = new Map();
+    tijden.forEach(t => { const d = fmtDag(t.begint_op); if (!perDag.has(d)) perDag.set(d, []); perDag.get(d).push(t); });
+    $('afspraak-lijst').replaceChildren(...[...perDag].map(([dag, lijst]) => {
+      const groep = document.createElement('div'); groep.className = 'afspraak-dag';
+      const h = document.createElement('h5'); h.textContent = dag;
+      const ul = document.createElement('ul');
+      lijst.forEach(t => {
+        const li = document.createElement('li');
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'afspraak-tijd' + (t.bezet ? ' bezet' : '');
+        b.disabled = t.bezet;
+        b.textContent = fmtUur(t.begint_op);
+        b.title = t.bezet ? 'Bezet' : `${t.duur_min} minuten`;
+        b.setAttribute('aria-label', `${dag} ${fmtUur(t.begint_op)}: ${t.bezet ? 'bezet' : 'vrij'}`);
+        if (!t.bezet) b.addEventListener('click', () => vraagTijd(t));
+        li.appendChild(b); ul.appendChild(li);
+      });
+      groep.append(h, ul);
+      return groep;
+    }));
+  }
+
+  $('afspraak-plan').addEventListener('click', async () => { lijstOpen = !lijstOpen; if (lijstOpen) await laadTijden(); toonAfspraak(); });
+
+  const tijdDialog = $('afspraak-dialog');
+  let gekozenTijd = null;
+  function vraagTijd(t) {
+    gekozenTijd = t;
+    $('afspraak-dialog-tijd').textContent = fmtTijd(t.begint_op);
+    if (tijdDialog.showModal) tijdDialog.showModal();
+    else if (confirm(`Afspraak op ${fmtTijd(t.begint_op)} inplannen?`)) kiesTijd();
+  }
+  tijdDialog.addEventListener('close', () => { if (tijdDialog.returnValue === 'ja') kiesTijd(); });
+
+  const AFSPRAAK_FOUTEN = {
+    bezet: 'Iemand was je net voor: deze tijd is al bezet. Kies een andere.',
+    al_gepland: 'Je hebt al een afspraak.',
+    niet_geaccepteerd: 'Je kunt pas een afspraak plannen als je aanmelding is geaccepteerd.',
+    geen_afspraak: 'Deze afspraak kan niet meer geannuleerd worden.'
+  };
+  const afspraakFout = error => { const k = Object.keys(AFSPRAAK_FOUTEN).find(k => (error.message || '').includes(k)); zeg(k ? AFSPRAAK_FOUTEN[k] : 'Dat lukte niet. Probeer het opnieuw.', true); };
+
+  async function kiesTijd() {
+    if (!gekozenTijd) return;
+    const t = gekozenTijd; gekozenTijd = null;
+    const { error } = await db.rpc('kies_afspraak', { p_id: t.id });
+    if (error) afspraakFout(error);
+    else { lijstOpen = false; zeg(`Gelukt! Je afspraak staat op ${fmtTijd(t.begint_op)}.`); }
+    await laadTijden(); toonAfspraak();
+  }
+
+  $('afspraak-annuleer').addEventListener('click', async () => {
+    const mijn = tijden.find(t => t.van_mij);
+    if (!mijn || !confirm(`Je afspraak op ${fmtTijd(mijn.begint_op)} annuleren? Daarna kun je een nieuwe tijd kiezen.`)) return;
+    const { error } = await db.rpc('afspraak_annuleren');
+    if (error) afspraakFout(error); else zeg('Je afspraak is geannuleerd. Je kunt een nieuwe tijd kiezen.');
+    await laadTijden(); toonAfspraak();
+  });
 
   // ---------- stap 3: spots ----------
   async function laadSpots() {
@@ -214,11 +336,12 @@
     sessie = data.session;
     if (sessie && location.hash.includes('access_token')) history.replaceState(null, '', location.pathname);
     await laadAanmelding();
+    await laadTijden();
     alles();
     await laadSpots();
   }
   db.auth.onAuthStateChange((evt, s) => {
-    if (evt === 'SIGNED_IN' && !sessie) { sessie = s; laadAanmelding().then(() => { alles(); laadSpots(); }); }
+    if (evt === 'SIGNED_IN' && !sessie) { sessie = s; laadAanmelding().then(laadTijden).then(() => { alles(); laadSpots(); }); }
     if (evt === 'SIGNED_OUT') { sessie = null; aanmelding = null; alles(); laadSpots(); }
   });
 

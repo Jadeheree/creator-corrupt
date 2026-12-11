@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-4">
+<link rel="stylesheet" href="style.css?v=20261211-5">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -97,10 +97,83 @@
           <input type="url" name="kanaal" placeholder="https://www.twitch.tv/..." required maxlength="200">
         </label>
 
+        <section class="aan-regels-wrap" aria-labelledby="regels-t">
+          <div class="aan-regels-head">
+            <h4 id="regels-t">Regels en voorwaarden</h4>
+            <a href="regels.pdf" download="Creator Corrupt - Regels en voorwaarden.pdf">Download als PDF</a>
+          </div>
+          <div class="aan-regels" id="aan-regels" tabindex="0" aria-label="Regels en voorwaarden, scrollbaar">
+          <p class="intro">Dit document geldt voor iedereen die zich aanmeldt voor of meedoet aan Creator Corrupt. Door je aan te melden ga je akkoord met alles hieronder.</p>
+        
+          <h4><span>1</span>Wie kan meedoen</h4>
+          <ul>
+            <li>Je speelt op <b>Minecraft Java Edition</b> met een eigen, geldig account.</li>
+            <li>Je hebt een <b>verstaanbare microfoon</b>. Een camera is niet verplicht, maar wel fijn.</li>
+            <li>Je meldt je aan via het formulier op de website. Een aanmelding geeft geen garantie op een plek. De organisatie kiest wie er meedoet, met maximaal 60 creators.</li>
+            <li>Ben je gekozen, dan doe je mee aan een korte introductiecall voordat het event begint.</li>
+            <li>Ben je jonger dan 16 jaar, dan heb je toestemming nodig van een ouder of verzorger om je aan te melden.</li>
+          </ul>
+        
+          <h4><span>2</span>Spelregels</h4>
+          <ol>
+            <li>Vertel nooit aan iemand of je corrupted bent. Staff kijkt mee op Twitch en controleert hierop.</li>
+            <li>Alleen PvP met zwaarden.</li>
+            <li>Geen spawners of automatische farms. Alleen zombie-farms zijn toegestaan.</li>
+            <li>Houd je aan de itemlimieten hieronder.</li>
+            <li>Geen hacked clients, x-ray of andere oneerlijke mods.</li>
+            <li>Bij een conflict word je die dag uit de server gehaald en volgt de dag erna een gesprek. Wordt het niet opgelost, dan lig je uit de server.</li>
+          </ol>
+        
+          <h4><span>3</span>Itemlimieten</h4>
+          <table class="aan-limieten">
+            <tr><td>Elytra</td><td>Uitgeschakeld</td></tr>
+            <tr><td>Tridents</td><td>Uitgeschakeld</td></tr>
+            <tr><td>End crystals</td><td>Uitgeschakeld</td></tr>
+            <tr><td>Ender pearls</td><td>Maximaal 5</td></tr>
+            <tr><td>Golden apples</td><td>Maximaal 20</td></tr>
+            <tr><td>Villagers</td><td>Uitgeschakeld</td></tr>
+          </table>
+        
+          <h4><span>4</span>Streams, opnames en content</h4>
+          <ul>
+            <li>Creator Corrupt wordt gestreamd en opgenomen. Door mee te doen geef je toestemming dat je <b>gameplay, stem, Minecraft-naam, skin en kanaalnaam</b> te zien en te horen zijn in streams, clips, overlays en posts van de organisatie en van andere deelnemers.</li>
+            <li>Je mag zelf streamen en content maken over het event, zolang je daarmee geen rollen, uitslagen of geheime onderdelen van het event verklapt voordat die officieel bekend zijn.</li>
+            <li>Je houdt je aan de regels van het platform waarop je streamt, zoals de richtlijnen van Twitch, YouTube of TikTok. Wat je op je eigen kanaal zegt of laat zien, is je eigen verantwoordelijkheid.</li>
+          </ul>
+        
+          <h4><span>5</span>Organisatie en beslissingen</h4>
+          <ul>
+            <li>De organisatie (Jade en Bintje) en de staff beslissen over overtredingen. Die beslissingen zijn definitief.</li>
+            <li>Wie zich niet aan de regels houdt, kan op elk moment van het event worden uitgesloten.</li>
+            <li>De organisatie mag regels, itemlimieten, events en planning aanpassen als dat nodig is. Belangrijke wijzigingen worden op tijd gedeeld.</li>
+            <li>Er zijn geen prijzen of vergoedingen verbonden aan meedoen, tenzij de organisatie dat apart aankondigt.</li>
+          </ul>
+        
+          <h4><span>6</span>Aansprakelijkheid</h4>
+          <ul>
+            <li>Meedoen is op eigen risico. De organisatie is niet aansprakelijk voor verlies van items, builds of voortgang, bijvoorbeeld door bugs, crashes of storingen van de server.</li>
+            <li>De organisatie doet haar best om de server online te houden binnen de openingstijden, maar kan dit niet garanderen.</li>
+            <li>Creator Corrupt is niet verbonden aan, gesponsord door of goedgekeurd door Mojang of Microsoft. Op de server gelden ook de Minecraft-gebruiksvoorwaarden (EULA).</li>
+          </ul>
+        
+          <h4><span>7</span>Privacy</h4>
+          <ul>
+            <li>Bij je aanmelding vragen we je naam, Minecraft-naam, Discord-naam, e-mailadres, de link naar je kanaal en of je een microfoon en camera hebt.</li>
+            <li>We gebruiken deze gegevens alleen om deelnemers te kiezen, contact met je op te nemen en het event te organiseren. We verkopen of delen ze niet met anderen.</li>
+            <li>De gegevens worden opgeslagen bij Supabase, op servers in de Europese Unie.</li>
+            <li>Na afloop van het event verwijderen we je gegevens. Wil je ze eerder laten verwijderen of inzien, stuur dan een bericht aan Jade of Bintje via Discord.</li>
+          </ul>
+        
+
+            <p class="aan-regels-eind">Einde van de regels &middot; versie 5 november 2026</p>
+          </div>
+          <p class="aan-small" id="regels-hint">Scroll door de regels. Daarna kun je akkoord geven.</p>
+        </section>
+
         <fieldset class="checks">
           <label class="check"><input type="checkbox" name="microfoon" value="ja" required><span>Ik heb een verstaanbare microfoon</span></label>
           <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
-          <label class="check"><input type="checkbox" name="regels" value="akkoord" required><span>Ik heb de <a href="regels.html">regels en voorwaarden</a> gelezen en ga akkoord</span></label>
+          <label class="check aan-akkoord"><input type="checkbox" name="regels" value="akkoord" required disabled><span>Ik heb de regels en voorwaarden hierboven gelezen en ga akkoord</span></label>
         </fieldset>
 
         <p class="form-msg" role="status" hidden></p>
@@ -109,6 +182,18 @@
       </form>
 
       <dl class="aan-summary" id="gegevens-klaar" hidden></dl>
+
+      <!-- Introductiecall: alleen na acceptatie -->
+      <div class="aan-afspraak" id="afspraak" hidden>
+        <h4>Introductiecall</h4>
+        <p id="afspraak-tekst"></p>
+        <p class="aan-mijn" id="afspraak-mijn" hidden></p>
+        <div class="aan-afspraak-knoppen">
+          <button class="btn" type="button" id="afspraak-plan" disabled>Plan een afspraak met ons</button>
+          <button class="btn btn-ghost" type="button" id="afspraak-annuleer" hidden>Afspraak annuleren</button>
+        </div>
+        <div class="afspraak-lijst" id="afspraak-lijst" hidden></div>
+      </div>
     </section>
 
     <!-- Stap 3: spot in de lobby -->
@@ -130,6 +215,17 @@
 
       <ul class="spot-grid" id="spot-grid" aria-live="polite"></ul>
     </section>
+
+    <dialog class="aan-dialog" id="afspraak-dialog" aria-labelledby="afspraak-dialog-t">
+      <form method="dialog">
+        <h3 id="afspraak-dialog-t">Afspraak inplannen?</h3>
+        <p>Je kiest <b id="afspraak-dialog-tijd"></b>. Via Discord hoor je hoe de call werkt. Je kunt de afspraak tot het begin nog annuleren.</p>
+        <div class="aan-dialog-knoppen">
+          <button class="btn btn-ghost" value="nee">Annuleren</button>
+          <button class="btn" value="ja">Ja, inplannen</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog class="aan-dialog" id="spot-dialog" aria-labelledby="spot-dialog-t">
       <form method="dialog">
@@ -179,6 +275,6 @@
 <script src="config.js?v=20261211-4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-4"></script>
-<script src="aanmelden.js?v=20261211-4"></script>
+<script src="aanmelden.js?v=20261211-5"></script>
 </body>
 </html>

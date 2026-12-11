@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-4">
+<link rel="stylesheet" href="style.css?v=20261211-5">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -56,6 +56,7 @@
       <nav class="adm-tabs" role="tablist">
         <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
         <button type="button" role="tab" data-tab="aanmeldingen" aria-selected="false">Aanmeldingen</button>
+        <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
         <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
         <button type="button" role="tab" data-tab="tierlist" aria-selected="false">Tierlist</button>
         <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
@@ -65,6 +66,8 @@
         <ul class="stats adm-stats">
           <li><strong id="st-aanm">–</strong><span>Aanmeldingen</span></li>
           <li><strong id="st-cam">–</strong><span>Met camera</span></li>
+          <li><strong id="st-acc">–</strong><span>Geaccepteerd</span></li>
+          <li><strong id="st-calls">–</strong><span>Calls ingepland</span></li>
           <li><strong id="st-spots">–</strong><span>Spots bezet</span></li>
           <li><strong id="st-stemmers">–</strong><span>Tierlist-stemmers</span></li>
           <li><strong id="st-stemmen">–</strong><span>Losse tier-stemmen</span></li>
@@ -81,8 +84,26 @@
         <p class="adm-count" id="adm-count"></p>
         <div class="adm-table-wrap">
           <table class="adm-table">
-            <thead><tr><th>Datum</th><th>Naam</th><th>Twitch</th><th>Spot</th><th>Minecraft</th><th>Discord</th><th>E-mail</th><th>Kanaal</th><th>Mic</th><th>Cam</th><th></th></tr></thead>
+            <thead><tr><th>Datum</th><th>Status</th><th>Naam</th><th>Twitch</th><th>Spot</th><th>Minecraft</th><th>Discord</th><th>E-mail</th><th>Kanaal</th><th>Mic</th><th>Cam</th><th></th></tr></thead>
             <tbody id="adm-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="adm-panel" data-panel="afspraken" hidden>
+        <p class="adm-note">Zet hier tijden klaar voor de introductiecall. Geaccepteerde creators kiezen er op de aanmeldpagina één uit.</p>
+        <form class="adm-form" id="adm-tijd-form">
+          <label>Dag<input type="date" name="dag" required></label>
+          <label>Van<input type="time" name="van" value="19:00" required></label>
+          <label>Tot<input type="time" name="tot" value="21:00" required></label>
+          <label>Minuten per call<input type="number" name="duur" value="15" min="5" max="120" step="5" required></label>
+          <button class="btn" type="submit">Tijden toevoegen</button>
+        </form>
+        <p class="adm-count" id="adm-tijden-count"></p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Tijd</th><th>Duur</th><th>Status</th><th>Wie</th><th></th></tr></thead>
+            <tbody id="adm-tijden"></tbody>
           </table>
         </div>
       </section>
@@ -129,6 +150,6 @@
 <script src="config.js?v=20261211-3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-4"></script>
-<script src="beheer.js?v=20261211-4"></script>
+<script src="beheer.js?v=20261211-5"></script>
 </body>
 </html>

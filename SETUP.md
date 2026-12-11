@@ -52,6 +52,14 @@ De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen e
    - een gekozen spot blijft zichtbaar in de lijst, maar als bezet; niemand ziet wie hem heeft (behalve beheer);
    - beheer kan een spot vrijgeven (tabblad **Spots** op de beheerpagina). Verwijder je een aanmelding, dan komt de spot vanzelf vrij.
 
+## 1d. Accepteren en introductiecall (onderdeel 4)
+1. Supabase > **SQL Editor**: plak de hele inhoud van `supabase-onderdeel4.sql` en klik op **Run** (na onderdeel 3).
+2. Beheerpagina > **Aanmeldingen**: zet de status per creator op **Geaccepteerd** of **Afgewezen**.
+3. Beheerpagina > **Afspraken**: kies een dag, begin- en eindtijd en hoeveel minuten per call, en klik op **Tijden toevoegen**.
+4. Geaccepteerde creators zien in stap 2 de knop **Plan een afspraak met ons** en kiezen een vrije tijd.
+   Een gekozen tijd is daarna bezet. Ze kunnen hun afspraak zelf annuleren tot de call begint.
+   Zet je iemand terug van Geaccepteerd, dan vervalt zijn afspraak.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

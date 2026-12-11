@@ -44,6 +44,7 @@
     $('adm-intro').textContent = 'Hier zien jullie alles: aanmeldingen, tierlist-stemmen en de stream-overlays.';
     await Promise.all([loadAanmeldingen(), loadTier()]);
     await loadSpots();
+    await loadTijden();
   }
 
   // Inloggen / uitloggen
@@ -67,6 +68,7 @@
     rows = data || [];
     $('st-aanm').textContent = rows.length;
     $('st-cam').textContent = rows.filter(r => r.camera).length;
+    $('st-acc').textContent = rows.filter(r => r.status === 'geaccepteerd').length;
     $('st-laatste').textContent = rows[0] ? fmtDate(rows[0].aangemaakt_op) + ' (' + rows[0].naam + ')' : 'nog geen';
     renderRows();
   }
@@ -89,16 +91,32 @@
         rows = rows.filter(x => x.id !== r.id); renderRows(); $('st-aanm').textContent = rows.length; loadSpots();
       };
       del.appendChild(b);
-      tr.append(td(fmtDate(r.aangemaakt_op), 'nowrap'), td(r.naam), td(r.twitch || '–'), td(spotVan(r) || '–'), td(r.minecraft), td(r.discord), td(r.email), kanaal, td(r.microfoon ? 'Ja' : 'Nee'), td(r.camera ? 'Ja' : 'Nee'), del);
+      const st = document.createElement('td');
+      const sel = document.createElement('select'); sel.className = 'adm-status'; sel.setAttribute('aria-label', 'Status van ' + r.naam);
+      [['nieuw', 'Nieuw'], ['geaccepteerd', 'Geaccepteerd'], ['afgewezen', 'Afgewezen']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+      sel.value = r.status || 'nieuw'; sel.dataset.v = sel.value;
+      sel.onchange = async () => {
+        const oud = r.status || 'nieuw', nieuw = sel.value;
+        if (oud === 'geaccepteerd' && nieuw !== 'geaccepteerd' && !confirm(`${r.naam} is niet meer geaccepteerd? Een geplande introductiecall vervalt dan.`)) { sel.value = oud; return; }
+        sel.disabled = true;
+        const { error } = await db.from('aanmeldingen').update({ status: nieuw }).eq('id', r.id);
+        sel.disabled = false;
+        if (error) { say('Status opslaan lukte niet.', true); sel.value = oud; return; }
+        r.status = nieuw; sel.dataset.v = nieuw;
+        $('st-acc').textContent = rows.filter(x => x.status === 'geaccepteerd').length;
+        loadTijden();
+      };
+      st.appendChild(sel);
+      tr.append(td(fmtDate(r.aangemaakt_op), 'nowrap'), st, td(r.naam), td(r.twitch || '–'), td(spotVan(r) || '–'), td(r.minecraft), td(r.discord), td(r.email), kanaal, td(r.microfoon ? 'Ja' : 'Nee'), td(r.camera ? 'Ja' : 'Nee'), del);
       return tr;
     }));
   }
   $('adm-search').addEventListener('input', renderRows);
-  $('adm-refresh').addEventListener('click', async () => { await loadAanmeldingen(); loadTier(); loadSpots(); });
+  $('adm-refresh').addEventListener('click', async () => { await loadAanmeldingen(); loadTier(); loadSpots(); loadTijden(); });
 
   // CSV downloaden (met bescherming tegen formules in Excel)
   $('adm-csv').addEventListener('click', () => {
-    const cols = ['aangemaakt_op', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'microfoon', 'camera', 'voorwaarden_versie'];
+    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'microfoon', 'camera', 'voorwaarden_versie'];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = [cols.join(';'), ...rows.map(r => cols.map(c => cell(c === 'spot' ? spotVan(r) : r[c])).join(';'))].join('\r\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -137,6 +155,59 @@
     }));
     renderRows();
   }
+
+  // Introductiecall: tijden klaarzetten en zien wie wanneer komt
+  let tijden = [];
+  const fmtTijd = t => new Date(t).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  async function loadTijden() {
+    const { data, error } = await db.from('afspraak_tijden').select('id, begint_op, duur_min, user_id, gekozen_op').order('begint_op');
+    if (error) { $('adm-tijden').replaceChildren(); $('adm-tijden-count').textContent = 'Tijden laden lukte niet. Is supabase-onderdeel4.sql uitgevoerd?'; return; }
+    tijden = data || [];
+    const bezet = tijden.filter(t => t.user_id).length;
+    $('adm-tijden-count').textContent = `${tijden.length} tijden, ${bezet} ingepland, ${tijden.length - bezet} vrij`;
+    $('st-calls').textContent = bezet;
+    $('adm-tijden').replaceChildren(...tijden.map(t => {
+      const tr = document.createElement('tr');
+      const td = v => { const c = document.createElement('td'); c.textContent = v; return c; };
+      const r = rows.find(x => t.user_id && x.user_id === t.user_id);
+      const wie = t.user_id ? (r ? `${r.twitch || r.naam} (Discord: ${r.discord})` : 'onbekend account') : '';
+      const voorbij = new Date(t.begint_op) <= new Date();
+      const acties = document.createElement('td');
+      const knop = (tekst, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'adm-del'; b.textContent = tekst; b.onclick = fn; acties.appendChild(b); };
+      if (t.user_id) knop('Vrijgeven', async () => {
+        if (!confirm(`Afspraak van ${wie} op ${fmtTijd(t.begint_op)} vrijgeven?`)) return;
+        const { error } = await db.rpc('afspraak_vrijgeven', { p_id: t.id });
+        if (error) { say('Vrijgeven lukte niet.', true); return; }
+        loadTijden();
+      });
+      knop('Verwijder', async () => {
+        if (!confirm(t.user_id ? `Deze tijd is ingepland door ${wie}. Toch verwijderen?` : `Tijd ${fmtTijd(t.begint_op)} verwijderen?`)) return;
+        const { error } = await db.from('afspraak_tijden').delete().eq('id', t.id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        loadTijden();
+      });
+      tr.append(td(fmtTijd(t.begint_op)), td(t.duur_min + ' min'), td(t.user_id ? 'Ingepland' : voorbij ? 'Voorbij' : 'Vrij'), td(wie), acties);
+      if (voorbij) tr.className = 'adm-oud';
+      return tr;
+    }));
+  }
+  $('adm-tijd-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, dag = f.dag.value, van = f.van.value, tot = f.tot.value, duur = +f.duur.value;
+    if (!dag || !van || !tot || !(duur >= 5)) { say('Vul een dag, begin- en eindtijd en de duur in.', true); return; }
+    const begin = new Date(`${dag}T${van}`), eind = new Date(`${dag}T${tot}`);
+    const nieuw = [];
+    for (let t = new Date(begin); t.getTime() + duur * 60000 <= eind.getTime(); t = new Date(t.getTime() + duur * 60000)) nieuw.push({ begint_op: t.toISOString(), duur_min: duur });
+    if (!nieuw.length) { say('Tussen de begin- en eindtijd past geen enkele afspraak.', true); return; }
+    if (nieuw.length > 60) { say('Dat zijn meer dan 60 tijden in één keer. Kies een kleiner blok.', true); return; }
+    const bestaand = new Set(tijden.map(t => new Date(t.begint_op).getTime()));
+    const toevoegen = nieuw.filter(t => !bestaand.has(new Date(t.begint_op).getTime()));
+    if (!toevoegen.length) { say('Deze tijden staan er al.', true); return; }
+    const { error } = await db.from('afspraak_tijden').insert(toevoegen);
+    if (error) { say('Tijden toevoegen lukte niet.', true); return; }
+    say(`${toevoegen.length} tijden toegevoegd.`);
+    loadTijden();
+  });
 
   // Tierlist
   async function loadTier() {
