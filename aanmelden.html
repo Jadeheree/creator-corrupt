@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-7">
+<link rel="stylesheet" href="style.css?v=20261211-8">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -43,6 +43,7 @@
       <li data-step="3"><span>03</span>Spot kiezen</li>
     </ol>
 
+    <div class="aan-beheer" id="aan-beheer" hidden><span>Je bent ingelogd als <b>beheerder</b>. Je ziet nu de aanmeldpagina zoals creators hem zien.</span><a class="btn" href="beheer.html">Naar beheer</a></div>
     <p class="form-msg" id="aan-status" role="status" hidden></p>
 
     <!-- Stap 1: inloggen met Twitch -->
@@ -225,6 +226,26 @@
       <ul class="spot-grid" id="spot-grid" aria-live="polite"></ul>
     </section>
 
+    <!-- Opmerkingen aan de organisatie -->
+    <section class="aan-card" id="stap-opmerking" aria-labelledby="stap-opmerking-t" hidden>
+      <header class="aan-card-head"><span class="aan-nr">04</span><h3 id="stap-opmerking-t">Opmerkingen</h3></header>
+      <p>Wil je ons iets laten weten? Bijvoorbeeld over je spot, je skin, je afspraak of iets anders. Schrijf het hier, dan lezen we het.</p>
+      <p class="aan-lock" id="opm-slot">Meld je eerst aan in stap 2 om ons een opmerking te sturen.</p>
+      <form class="aan-opm-form" id="opm-form" novalidate hidden>
+        <label for="opm-tekst">Je opmerking</label>
+        <textarea id="opm-tekst" name="tekst" rows="4" maxlength="2000" required placeholder="Schrijf hier je opmerking aan de organisatie…"></textarea>
+        <div class="aan-opm-onder">
+          <span class="aan-small" id="opm-teller">0 / 2000</span>
+          <button class="btn" type="submit">Versturen</button>
+        </div>
+        <p class="form-msg" id="opm-msg" role="status" hidden></p>
+      </form>
+      <div id="opm-eigen" hidden>
+        <h4 class="aan-opm-kop">Jouw opmerkingen</h4>
+        <ul class="aan-opm-lijst" id="opm-lijst"></ul>
+      </div>
+    </section>
+
     <dialog class="aan-dialog" id="afspraak-dialog" aria-labelledby="afspraak-dialog-t">
       <form method="dialog">
         <h3 id="afspraak-dialog-t">Afspraak inplannen?</h3>
@@ -284,6 +305,6 @@
 <script src="config.js?v=20261211-4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-4"></script>
-<script src="aanmelden.js?v=20261211-7"></script>
+<script src="aanmelden.js?v=20261211-8"></script>
 </body>
 </html>

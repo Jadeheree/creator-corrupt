@@ -45,6 +45,7 @@
     await Promise.all([loadAanmeldingen(), loadTier()]);
     await loadSpots();
     await loadTijden();
+    await loadOpmerkingen();
   }
 
   // Inloggen / uitloggen
@@ -73,28 +74,31 @@
     renderRows();
   }
 
+  // Elke aanmelding als een kaartje met alles bij elkaar
+  const afspraakVan = r => { const t = tijden.find(x => r.user_id && x.user_id === r.user_id); return t ? fmtDate(t.begint_op) + ' (' + t.duur_min + ' min)' : ''; };
+  const opmVan = r => opmerkingen.filter(o => r.user_id && o.user_id === r.user_id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   function renderRows() {
     const q = $('adm-search').value.trim().toLowerCase();
-    const list = q ? rows.filter(r => [r.naam, r.twitch, r.minecraft, r.discord, r.email].some(v => String(v || '').toLowerCase().includes(q))) : rows;
+    const f = $('adm-filter').value;
+    let list = q ? rows.filter(r => [r.naam, r.twitch, r.minecraft, r.discord, r.email].some(v => String(v || '').toLowerCase().includes(q))) : rows;
+    if (f) list = list.filter(r => f === 'opm' ? opmVan(r).some(o => !o.gelezen) : (r.status || 'nieuw') === f);
     $('adm-count').textContent = `${list.length} van ${rows.length} aanmeldingen`;
     $('adm-rows').replaceChildren(...list.map(r => {
-      const tr = document.createElement('tr');
-      const td = (text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; };
-      const kanaal = document.createElement('td');
-      if (/^https?:\/\//i.test(r.kanaal)) { const a = document.createElement('a'); a.href = r.kanaal; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.kanaal.replace(/^https?:\/\/(www\.)?/i, ''); kanaal.appendChild(a); }
-      const del = document.createElement('td');
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'adm-del'; b.textContent = 'Verwijder';
-      b.onclick = async () => {
-        if (!confirm(`Aanmelding van ${r.naam} definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
-        const { error } = await db.from('aanmeldingen').delete().eq('id', r.id);
-        if (error) { say('Verwijderen lukte niet.', true); return; }
-        rows = rows.filter(x => x.id !== r.id); renderRows(); $('st-aanm').textContent = rows.length; loadSpots();
-      };
-      del.appendChild(b);
-      const st = document.createElement('td');
-      const sel = document.createElement('select'); sel.className = 'adm-status'; sel.setAttribute('aria-label', 'Status van ' + r.naam);
-      [['nieuw', 'Nieuw'], ['geaccepteerd', 'Geaccepteerd'], ['afgewezen', 'Afgewezen']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
-      sel.value = r.status || 'nieuw'; sel.dataset.v = sel.value;
+      const kaart = el('article', 'adm-kaart s-' + (r.status || 'nieuw'));
+
+      // kop: naam, Twitch, datum, status en verwijderen
+      const kop = el('header', 'adm-kaart-kop');
+      const wie = el('div', 'adm-kaart-wie');
+      wie.append(el('h4', null, r.naam));
+      const sub = el('p', 'adm-kaart-sub');
+      if (r.twitch) { const a = el('a', null, r.twitch); a.href = 'https://www.twitch.tv/' + encodeURIComponent(r.twitch); a.target = '_blank'; a.rel = 'noopener'; sub.append(a, ' · '); }
+      sub.append('Aangemeld ' + fmtDate(r.aangemaakt_op));
+      wie.append(sub);
+      const acties = el('div', 'adm-kaart-acties');
+      const sel = el('select', 'adm-status'); sel.setAttribute('aria-label', 'Status van ' + r.naam);
+      [['nieuw', 'Nieuw'], ['geaccepteerd', 'Geaccepteerd'], ['afgewezen', 'Afgewezen']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sel.appendChild(o); });
+      sel.value = r.status || 'nieuw';
       sel.onchange = async () => {
         const oud = r.status || 'nieuw', nieuw = sel.value;
         if (oud === 'geaccepteerd' && nieuw !== 'geaccepteerd' && !confirm(`${r.naam} is niet meer geaccepteerd? Een geplande introductiecall vervalt dan.`)) { sel.value = oud; return; }
@@ -102,17 +106,50 @@
         const { error } = await db.from('aanmeldingen').update({ status: nieuw }).eq('id', r.id);
         sel.disabled = false;
         if (error) { say('Status opslaan lukte niet.', true); sel.value = oud; return; }
-        r.status = nieuw; sel.dataset.v = nieuw;
+        r.status = nieuw;
         $('st-acc').textContent = rows.filter(x => x.status === 'geaccepteerd').length;
         loadTijden();
       };
-      st.appendChild(sel);
-      tr.append(td(fmtDate(r.aangemaakt_op), 'nowrap'), st, td(r.naam), td(r.twitch || '–'), td(spotVan(r) || '–'), td(r.minecraft), td(r.discord), td(r.email), kanaal, td(r.microfoon ? 'Ja' : 'Nee'), td(r.camera ? 'Ja' : 'Nee'), td(r.voorwaarden_akkoord ? 'Ja (' + (r.voorwaarden_versie || '?') + ')' : 'Nee', 'nowrap'), del);
-      return tr;
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm(`Aanmelding van ${r.naam} definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
+        const { error } = await db.from('aanmeldingen').delete().eq('id', r.id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        rows = rows.filter(x => x.id !== r.id); renderRows(); $('st-aanm').textContent = rows.length; loadSpots();
+      };
+      acties.append(sel, del);
+      kop.append(wie, acties);
+
+      // gegevens
+      const dl = el('dl', 'adm-kaart-info');
+      const rij = (k, v) => { const d = el('div'); d.append(el('dt', null, k)); const dd = el('dd'); if (v instanceof Node) dd.append(v); else dd.textContent = v || '–'; d.append(dd); dl.append(d); };
+      rij('Minecraft', r.minecraft);
+      rij('Discord', r.discord);
+      rij('E-mail', r.email);
+      let kanaal = r.kanaal;
+      if (/^https?:\/\//i.test(r.kanaal)) { kanaal = el('a', null, r.kanaal.replace(/^https?:\/\/(www\.)?/i, '')); kanaal.href = r.kanaal; kanaal.target = '_blank'; kanaal.rel = 'noopener'; }
+      rij('Kanaal', kanaal);
+      rij('Microfoon / camera', (r.microfoon ? 'Ja' : 'Nee') + ' / ' + (r.camera ? 'Ja' : 'Nee'));
+      rij('Regels', r.voorwaarden_akkoord ? 'Akkoord (versie ' + (r.voorwaarden_versie || '?') + ')' : 'Niet akkoord');
+      rij('Spot', spotVan(r) || 'Nog niet gekozen');
+      rij('Introductiecall', afspraakVan(r) || (r.status === 'geaccepteerd' ? 'Nog niet ingepland' : '–'));
+      kaart.append(kop, dl);
+
+      // opmerkingen van deze creator
+      const eigen = opmVan(r);
+      if (eigen.length) {
+        const nieuw = eigen.filter(o => !o.gelezen).length;
+        const b = el('button', 'adm-kaart-opm' + (nieuw ? ' nieuw' : ''), `${eigen.length} opmerking${eigen.length === 1 ? '' : 'en'}` + (nieuw ? `, ${nieuw} nieuw` : '') + ' · bekijk');
+        b.type = 'button';
+        b.onclick = () => { $('opm-zoek').value = r.twitch || r.naam; renderOpmerkingen(); document.querySelector('[data-tab=opmerkingen]').click(); };
+        kaart.append(b);
+      }
+      return kaart;
     }));
   }
+  $('adm-filter').addEventListener('change', renderRows);
   $('adm-search').addEventListener('input', renderRows);
-  $('adm-refresh').addEventListener('click', async () => { await loadAanmeldingen(); loadTier(); loadSpots(); loadTijden(); });
+  $('adm-refresh').addEventListener('click', async () => { await loadAanmeldingen(); loadTier(); loadSpots(); loadTijden(); loadOpmerkingen(); });
 
   // CSV downloaden (met bescherming tegen formules in Excel)
   $('adm-csv').addEventListener('click', () => {
@@ -190,6 +227,7 @@
       if (voorbij) tr.className = 'adm-oud';
       return tr;
     }));
+    renderRows();
   }
   $('adm-tijd-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -229,6 +267,65 @@
       $('adm-tier').replaceChildren(tr);
     }
   }
+
+  // Opmerkingen van creators, met van wie ze komen
+  let opmerkingen = [];
+  async function loadOpmerkingen() {
+    const { data, error } = await db.from('opmerkingen').select('id, user_id, tekst, aangemaakt_op, gelezen').order('aangemaakt_op', { ascending: false });
+    if (error) { opmerkingen = []; $('adm-opm').replaceChildren(); $('adm-opm-count').textContent = 'Opmerkingen laden lukte niet. Is supabase-onderdeel6.sql uitgevoerd?'; return; }
+    opmerkingen = data || [];
+    renderOpmerkingen(); renderRows();
+  }
+  function renderOpmerkingen() {
+    const nieuw = opmerkingen.filter(o => !o.gelezen).length;
+    $('st-opm').textContent = nieuw;
+    $('tab-opm-nieuw').textContent = nieuw ? nieuw : '';
+    $('tab-opm-nieuw').hidden = !nieuw;
+    const q = $('opm-zoek').value.trim().toLowerCase();
+    const alleenNieuw = $('opm-alleen-nieuw').checked;
+    const van = o => rows.find(r => o.user_id && r.user_id === o.user_id);
+    const list = opmerkingen.filter(o => {
+      if (alleenNieuw && o.gelezen) return false;
+      if (!q) return true;
+      const r = van(o);
+      return [o.tekst, r && r.naam, r && r.twitch, r && r.discord].some(v => String(v || '').toLowerCase().includes(q));
+    });
+    $('adm-opm-count').textContent = `${list.length} van ${opmerkingen.length} opmerkingen, ${nieuw} nieuw`;
+    $('adm-opm').replaceChildren(...list.map(o => {
+      const r = van(o);
+      const k = el('article', 'adm-opm' + (o.gelezen ? '' : ' nieuw'));
+      const kop = el('header', 'adm-opm-kop');
+      const wie = el('div');
+      wie.append(el('strong', null, r ? r.naam : 'Onbekend account'));
+      wie.append(el('span', 'adm-kaart-sub', r ? ` · Twitch: ${r.twitch || '–'} · Discord: ${r.discord || '–'}` : ''));
+      const wanneer = el('span', 'adm-kaart-sub', fmtDate(o.aangemaakt_op));
+      kop.append(wie, wanneer);
+      const tekst = el('p', 'adm-opm-tekst', o.tekst);
+      const acties = el('div', 'adm-kaart-acties');
+      const lees = el('button', 'btn btn-ghost adm-klein', o.gelezen ? 'Markeer als nieuw' : 'Markeer als gelezen'); lees.type = 'button';
+      lees.onclick = async () => {
+        lees.disabled = true;
+        const wordt = !o.gelezen;
+        const { error } = await db.from('opmerkingen').update({ gelezen: wordt }).eq('id', o.id);
+        lees.disabled = false;
+        if (error) { say('Opslaan lukte niet.', true); return; }
+        o.gelezen = wordt; renderOpmerkingen(); renderRows();
+      };
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm('Deze opmerking definitief verwijderen? Dit kan niet ongedaan worden gemaakt.')) return;
+        const { error } = await db.from('opmerkingen').delete().eq('id', o.id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        opmerkingen = opmerkingen.filter(x => x.id !== o.id); renderOpmerkingen(); renderRows();
+      };
+      acties.append(lees, del);
+      k.append(kop, tekst, acties);
+      return k;
+    }));
+    if (!list.length) $('adm-opm').replaceChildren(el('p', 'adm-note', opmerkingen.length ? 'Geen opmerkingen die hierbij passen.' : 'Nog geen opmerkingen.'));
+  }
+  $('opm-zoek').addEventListener('input', renderOpmerkingen);
+  $('opm-alleen-nieuw').addEventListener('change', renderOpmerkingen);
 
   db.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_OUT') { app.hidden = true; loginForm.hidden = false; } });
   show();

@@ -671,3 +671,47 @@ footer.foot{padding-bottom:84px}
 .spot-nr{text-align:center;align-self:center}
 .spot-naam,.spot-st{align-self:end}
 .spot-st{align-self:start}
+
+/* Aanmelden: opmerkingen en beheerdersbalk */
+.aan-opm-form{display:grid;gap:8px;margin-top:6px}
+.aan-opm-form label{font-weight:600;color:var(--ink)}
+.aan-opm-form textarea{width:100%;min-height:110px;resize:vertical;font:inherit;color:var(--text);background:rgba(10,6,16,.7);border:1px solid var(--line-2);padding:10px 12px}
+.aan-opm-form textarea:focus{outline:2px solid var(--purple-500);outline-offset:1px}
+.aan-opm-onder{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aan-opm-kop{margin:22px 0 10px;font-size:1rem;text-transform:uppercase}
+.aan-opm-lijst{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.aan-opm-lijst li{border:1px solid var(--line);padding:10px 12px;background:rgba(139,77,255,.06)}
+.aan-opm-lijst p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.aan-opm-meta{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--muted)}
+.aan-opm-st{color:var(--purple-300)}
+.aan-opm-st.gelezen{color:#5ed39b}
+.aan-beheer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--gold);background:rgba(217,160,58,.1)}
+
+/* Beheer: knoppen bovenaan, kaartjes per aanmelding, opmerkingen */
+.adm-top-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.adm-badge{display:inline-block;min-width:1.4em;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--gold);color:#140c02;font-size:.75rem;font-weight:800;line-height:1.4;text-align:center}
+.adm-tools select{font:inherit;color:var(--text);background:rgba(10,6,16,.7);border:1px solid var(--line-2);padding:8px 10px}
+.adm-kaarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.adm-kaart{border:1px solid var(--line);border-left:4px solid var(--purple-500);background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.adm-kaart.s-geaccepteerd{border-left-color:#3fb37f}
+.adm-kaart.s-afgewezen{border-left-color:#c0504d;opacity:.8}
+.adm-kaart-kop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.adm-kaart-wie h4{margin:0;font-size:1.1rem;overflow-wrap:anywhere}
+.adm-kaart-sub{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+.adm-kaart-sub a{color:var(--purple-300)}
+.adm-kaart-acties{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.adm-kaart-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}
+.adm-kaart-info div{min-width:0}
+.adm-kaart-info dt{font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--purple-300)}
+.adm-kaart-info dd{margin:1px 0 0;font-size:.9rem;color:var(--text);overflow-wrap:anywhere}
+.adm-kaart-info dd a{color:var(--purple-300)}
+.adm-kaart-opm{align-self:flex-start;font:inherit;font-size:.85rem;color:var(--purple-300);background:none;border:1px solid var(--line-2);padding:5px 10px;cursor:pointer}
+.adm-kaart-opm.nieuw{color:#140c02;background:var(--gold);border-color:var(--gold);font-weight:700}
+.adm-opm-lijst{display:grid;gap:10px}
+.adm-opm{border:1px solid var(--line);background:var(--panel);padding:12px 16px;display:grid;gap:8px}
+.adm-opm.nieuw{border-left:4px solid var(--gold)}
+.adm-opm-kop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adm-opm-tekst{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.adm-klein{padding:5px 10px;font-size:.82rem}
+@media(max-width:560px){.adm-kaarten{grid-template-columns:1fr}.adm-kaart-info{grid-template-columns:1fr}}
+.adm-tools .check{margin:0;white-space:nowrap}

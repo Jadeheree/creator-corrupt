@@ -148,6 +148,7 @@
     formZeg('');
     await laadAanmelding();
     await laadTijden();
+    await laadOpmerkingen();
     alles();
     zeg('Bedankt! Je aanmelding is binnen. Kies nu je spot in de lobby.');
     $('stap-spot').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -349,27 +350,90 @@
     await laadSpots();
   }
 
+  // ---------- opmerkingen aan de organisatie ----------
+  const opmForm = $('opm-form'), opmTekst = $('opm-tekst');
+  const opmZeg = (tekst, fout) => { const m = $('opm-msg'); m.textContent = tekst; m.classList.toggle('error', !!fout); m.hidden = !tekst; };
+  let opmerkingen = [];
+  async function laadOpmerkingen() {
+    opmerkingen = [];
+    if (!sessie || !aanmelding) return;
+    const { data, error } = await db.from('opmerkingen').select('id, tekst, aangemaakt_op, gelezen').eq('user_id', sessie.user.id).order('aangemaakt_op', { ascending: false });
+    if (!error) opmerkingen = data || [];
+  }
+  const fmtMoment = t => new Date(t).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  function toonOpmerkingen() {
+    const mag = !!(sessie && aanmelding);
+    $('opm-slot').hidden = mag;
+    opmForm.hidden = !mag;
+    $('opm-eigen').hidden = !mag || !opmerkingen.length;
+    $('opm-lijst').replaceChildren(...opmerkingen.map(o => {
+      const li = document.createElement('li');
+      const kop = document.createElement('div'); kop.className = 'aan-opm-meta';
+      const wanneer = document.createElement('span'); wanneer.textContent = fmtMoment(o.aangemaakt_op);
+      const st = document.createElement('span'); st.className = 'aan-opm-st' + (o.gelezen ? ' gelezen' : '');
+      st.textContent = o.gelezen ? 'Gelezen door ons' : 'Verstuurd';
+      kop.append(wanneer, st);
+      const p = document.createElement('p'); p.textContent = o.tekst;
+      li.append(kop, p);
+      return li;
+    }));
+  }
+  opmTekst.addEventListener('input', () => { $('opm-teller').textContent = opmTekst.value.length + ' / 2000'; });
+  opmForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const tekst = opmTekst.value.trim();
+    if (!tekst) { opmZeg('Schrijf eerst je opmerking.', true); opmTekst.focus(); return; }
+    const knop = opmForm.querySelector('button[type=submit]'); knop.disabled = true; opmZeg('Versturen…');
+    const { error } = await db.from('opmerkingen').insert({ tekst });
+    knop.disabled = false;
+    if (error) {
+      opmZeg((error.message || '').includes('te_veel') ? 'Je hebt net al een paar opmerkingen gestuurd. Probeer het over een uur opnieuw.' : 'Versturen lukte niet. Probeer het opnieuw.', true);
+      return;
+    }
+    opmTekst.value = ''; $('opm-teller').textContent = '0 / 2000';
+    opmZeg('Verstuurd! We lezen je opmerking zo snel mogelijk.');
+    await laadOpmerkingen(); toonOpmerkingen();
+  });
+
   // ---------- alles bijwerken ----------
   function alles() {
     // Uitgelogd zie je alleen het inlogblok
     document.querySelector('.aan-steps').hidden = !sessie;
     $('stap-gegevens').hidden = !sessie;
     $('stap-spot').hidden = !sessie;
-    toonLogin(); toonGegevens(); toonSpots(); stappen();
+    $('stap-opmerking').hidden = !sessie;
+    toonLogin(); toonGegevens(); toonSpots(); toonOpmerkingen(); stappen();
+  }
+
+  // Beheerders gaan na het inloggen meteen naar beheer, tenzij ze bewust de aanmeldpagina kozen
+  const alsCreator = new URLSearchParams(location.search).get('als') === 'creator';
+  async function beheerCheck() {
+    if (!sessie) return false;
+    const { data, error } = await db.from('beheerders').select('naam').eq('user_id', sessie.user.id).maybeSingle();
+    const isBeheer = !!(data && !error);
+    try { localStorage.setItem('cc-beheer', isBeheer ? '1' : '0'); } catch {}
+    if (isBeheer && !alsCreator) { location.replace('beheer.html'); return true; }
+    $('aan-beheer').hidden = !isBeheer;
+    return false;
   }
 
   async function start() {
     const { data } = await db.auth.getSession();
     sessie = data.session;
-    if (sessie && location.hash.includes('access_token')) history.replaceState(null, '', location.pathname);
+    if (sessie && location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + location.search);
+    if (await beheerCheck()) return;
     await laadAanmelding();
     await laadTijden();
+    await laadOpmerkingen();
     alles();
     await laadSpots();
   }
   db.auth.onAuthStateChange((evt, s) => {
-    if (evt === 'SIGNED_IN' && !sessie) { sessie = s; laadAanmelding().then(laadTijden).then(() => { alles(); laadSpots(); }); }
-    if (evt === 'SIGNED_OUT') { sessie = null; aanmelding = null; spots = []; tijden = []; alles(); }
+    if (evt === 'SIGNED_IN' && !sessie) {
+      sessie = s;
+      beheerCheck().then(weg => { if (!weg) laadAanmelding().then(laadTijden).then(laadOpmerkingen).then(() => { alles(); laadSpots(); }); });
+    }
+    if (evt === 'SIGNED_OUT') { sessie = null; aanmelding = null; spots = []; tijden = []; opmerkingen = []; alles(); }
   });
 
   // Spots blijven actueel: elke 20 seconden, en meteen als je terugkomt op het tabblad

@@ -60,6 +60,11 @@ De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen e
    Een gekozen tijd is daarna bezet. Ze kunnen hun afspraak zelf annuleren tot de call begint.
    Zet je iemand terug van Geaccepteerd, dan vervalt zijn afspraak.
 
+## 1e. Spotnamen en opmerkingen (onderdeel 5 en 6)
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel5.sql` uit (spotlijst alleen na inloggen, testnamen voor de spots) en daarna `supabase-onderdeel6.sql` (opmerkingen).
+2. Creators sturen onder de spots een opmerking. Op de beheerpagina staan ze onder **Opmerkingen**, met van wie ze komen.
+3. Beheerders die inloggen op de aanmeldpagina gaan meteen naar beheer. Via **Naar aanmelding** zien ze de pagina zoals creators.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

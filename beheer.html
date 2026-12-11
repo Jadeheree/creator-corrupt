@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-7">
+<link rel="stylesheet" href="style.css?v=20261211-8">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -50,12 +50,16 @@
     <div id="adm-app" hidden>
       <div class="adm-top">
         <p class="adm-who">Ingelogd als <b id="adm-name"></b></p>
-        <button class="btn btn-ghost" type="button" id="adm-logout">Uitloggen</button>
+        <div class="adm-top-knoppen">
+          <a class="btn btn-ghost" href="aanmelden.html?als=creator">Naar aanmelding</a>
+          <button class="btn btn-ghost" type="button" id="adm-logout">Uitloggen</button>
+        </div>
       </div>
 
       <nav class="adm-tabs" role="tablist">
         <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
         <button type="button" role="tab" data-tab="aanmeldingen" aria-selected="false">Aanmeldingen</button>
+        <button type="button" role="tab" data-tab="opmerkingen" aria-selected="false">Opmerkingen <span class="adm-badge" id="tab-opm-nieuw" hidden></span></button>
         <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
         <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
         <button type="button" role="tab" data-tab="tierlist" aria-selected="false">Tierlist</button>
@@ -68,6 +72,7 @@
           <li><strong id="st-cam">–</strong><span>Met camera</span></li>
           <li><strong id="st-acc">–</strong><span>Geaccepteerd</span></li>
           <li><strong id="st-calls">–</strong><span>Calls ingepland</span></li>
+          <li><strong id="st-opm">–</strong><span>Nieuwe opmerkingen</span></li>
           <li><strong id="st-spots">–</strong><span>Spots bezet</span></li>
           <li><strong id="st-stemmers">–</strong><span>Tierlist-stemmers</span></li>
           <li><strong id="st-stemmen">–</strong><span>Losse tier-stemmen</span></li>
@@ -77,17 +82,28 @@
 
       <section class="adm-panel" data-panel="aanmeldingen" hidden>
         <div class="adm-tools">
-          <input type="search" id="adm-search" placeholder="Zoek op naam, Minecraft, Discord of e-mail" aria-label="Zoeken">
+          <input type="search" id="adm-search" placeholder="Zoek op naam, Twitch, Minecraft, Discord of e-mail" aria-label="Zoeken">
+          <select id="adm-filter" aria-label="Filter">
+            <option value="">Alle aanmeldingen</option>
+            <option value="nieuw">Nieuw</option>
+            <option value="geaccepteerd">Geaccepteerd</option>
+            <option value="afgewezen">Afgewezen</option>
+            <option value="opm">Met nieuwe opmerking</option>
+          </select>
           <button class="btn btn-ghost" type="button" id="adm-csv">Download CSV</button>
           <button class="btn btn-ghost" type="button" id="adm-refresh">Vernieuwen</button>
         </div>
         <p class="adm-count" id="adm-count"></p>
-        <div class="adm-table-wrap">
-          <table class="adm-table">
-            <thead><tr><th>Datum</th><th>Status</th><th>Naam</th><th>Twitch</th><th>Spot</th><th>Minecraft</th><th>Discord</th><th>E-mail</th><th>Kanaal</th><th>Mic</th><th>Cam</th><th>Regels</th><th></th></tr></thead>
-            <tbody id="adm-rows"></tbody>
-          </table>
+        <div class="adm-kaarten" id="adm-rows"></div>
+      </section>
+
+      <section class="adm-panel" data-panel="opmerkingen" hidden>
+        <div class="adm-tools">
+          <input type="search" id="opm-zoek" placeholder="Zoek op tekst, naam, Twitch of Discord" aria-label="Opmerkingen zoeken">
+          <label class="check"><input type="checkbox" id="opm-alleen-nieuw"><span>Alleen nieuwe</span></label>
         </div>
+        <p class="adm-count" id="adm-opm-count"></p>
+        <div class="adm-opm-lijst" id="adm-opm"></div>
       </section>
 
       <section class="adm-panel" data-panel="afspraken" hidden>
@@ -150,6 +166,6 @@
 <script src="config.js?v=20261211-3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-4"></script>
-<script src="beheer.js?v=20261211-7"></script>
+<script src="beheer.js?v=20261211-8"></script>
 </body>
 </html>
