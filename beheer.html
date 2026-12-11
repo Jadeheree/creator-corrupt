@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-2">
+<link rel="stylesheet" href="style.css?v=20261211-4">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -56,6 +56,7 @@
       <nav class="adm-tabs" role="tablist">
         <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
         <button type="button" role="tab" data-tab="aanmeldingen" aria-selected="false">Aanmeldingen</button>
+        <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
         <button type="button" role="tab" data-tab="tierlist" aria-selected="false">Tierlist</button>
         <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
       </nav>
@@ -64,9 +65,9 @@
         <ul class="stats adm-stats">
           <li><strong id="st-aanm">–</strong><span>Aanmeldingen</span></li>
           <li><strong id="st-cam">–</strong><span>Met camera</span></li>
+          <li><strong id="st-spots">–</strong><span>Spots bezet</span></li>
           <li><strong id="st-stemmers">–</strong><span>Tierlist-stemmers</span></li>
           <li><strong id="st-stemmen">–</strong><span>Losse tier-stemmen</span></li>
-          <li><strong id="st-plekken">60</strong><span>Plekken</span></li>
         </ul>
         <p class="adm-note">Laatste aanmelding: <span id="st-laatste">–</span></p>
       </section>
@@ -80,10 +81,21 @@
         <p class="adm-count" id="adm-count"></p>
         <div class="adm-table-wrap">
           <table class="adm-table">
-            <thead><tr><th>Datum</th><th>Naam</th><th>Minecraft</th><th>Discord</th><th>E-mail</th><th>Kanaal</th><th>Mic</th><th>Cam</th><th></th></tr></thead>
+            <thead><tr><th>Datum</th><th>Naam</th><th>Twitch</th><th>Spot</th><th>Minecraft</th><th>Discord</th><th>E-mail</th><th>Kanaal</th><th>Mic</th><th>Cam</th><th></th></tr></thead>
             <tbody id="adm-rows"></tbody>
           </table>
         </div>
+      </section>
+
+      <section class="adm-panel" data-panel="spots" hidden>
+        <p class="adm-count" id="adm-spots-count"></p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Nr</th><th>Spot</th><th>Status</th><th>Gekozen door</th><th>Op</th><th></th></tr></thead>
+            <tbody id="adm-spots"></tbody>
+          </table>
+        </div>
+        <p class="adm-note">Spotnamen aanpassen: Supabase > Table Editor > spots, kolom naam.</p>
       </section>
 
       <section class="adm-panel" data-panel="tierlist" hidden>
@@ -114,9 +126,9 @@
 </footer>
 
 <script src="deelnemers.js?v=20261119-1"></script>
-<script src="config.js?v=20261119-1"></script>
+<script src="config.js?v=20261211-3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="script.js?v=20261211-1"></script>
-<script src="beheer.js?v=20261211-2"></script>
+<script src="script.js?v=20261211-4"></script>
+<script src="beheer.js?v=20261211-4"></script>
 </body>
 </html>

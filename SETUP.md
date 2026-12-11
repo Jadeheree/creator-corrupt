@@ -42,6 +42,16 @@ maar alleen accounts in de tabel `beheerders` zien iets. Dat regelt de database 
 
 Had je `supabase.sql` al eerder uitgevoerd? Voer dan alleen het stuk vanaf "Beheer: alleen Bintje en Jade" uit.
 
+## 1c. Aanmelden met Twitch en een spot kiezen (onderdeel 3)
+De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen en een spot in de lobby kiezen.
+1. Supabase > **SQL Editor**: plak de hele inhoud van `supabase-onderdeel3.sql` en klik op **Run** (na `supabase.sql`).
+2. Er staan dan 60 spots klaar (Spot 1 t/m Spot 60). Namen aanpassen: **Table Editor > spots**, kolom `naam`.
+3. Regels die de database zelf afdwingt:
+   - alleen ingelogde mensen kunnen zich aanmelden, één keer per Twitch-account;
+   - een spot kiezen kan alleen na het aanmelden, één spot per persoon, en de keuze is definitief;
+   - een gekozen spot blijft zichtbaar in de lijst, maar als bezet; niemand ziet wie hem heeft (behalve beheer);
+   - beheer kan een spot vrijgeven (tabblad **Spots** op de beheerpagina). Verwijder je een aanmelding, dan komt de spot vanzelf vrij.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

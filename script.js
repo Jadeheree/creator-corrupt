@@ -309,19 +309,37 @@ document.querySelectorAll('.avatar[data-mc]').forEach(el => {
   check();
 })();
 
-// Beheer: tabblad in het menu alleen als je bent ingelogd, en een kleine inloglink in de footer
+// Inlogknopje naast Aanmelden (Twitch), het tabblad Beheer alleen voor de organisatie,
+// en een kleine inloglink voor de organisatie in de footer
 (function beheerLinks() {
-  if (/beheer\.html$/.test(location.pathname)) return;
-  let ingelogd = false;
-  try { ingelogd = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch {}
+  let wie = null, ingelogd = false, beheer = false;
+  try {
+    const k = Object.keys(localStorage).find(k => /^sb-.+-auth-token$/.test(k));
+    if (k) { const u = (JSON.parse(localStorage.getItem(k)) || {}).user; wie = (u && u.user_metadata) || {}; }
+    ingelogd = !!wie;
+    beheer = ingelogd && localStorage.getItem('cc-beheer') === '1';   // gezet door beheer.js na een geslaagde controle
+  } catch {}
   const nav = document.getElementById('nav');
-  if (ingelogd && nav && !nav.querySelector('a[href="beheer.html"]')) {
+  if (nav && !nav.querySelector('.nav-login')) {
+    const a = document.createElement('a');
+    a.href = 'aanmelden.html#stap-login';
+    a.className = 'nav-login';
+    const naam = wie && (wie.nickname || wie.preferred_username || wie.name);
+    const foto = wie && (wie.avatar_url || wie.picture);
+    if (foto) { const img = document.createElement('img'); img.src = foto; img.alt = ''; a.appendChild(img); }
+    else a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>');
+    a.append(naam || 'Inloggen');
+    a.title = naam ? 'Ingelogd met Twitch: naar je aanmelding' : 'Inloggen met Twitch';
+    nav.appendChild(a);
+  }
+  if (/beheer(\.html)?$/.test(location.pathname)) return;
+  if (beheer && nav && !nav.querySelector('a[href="beheer.html"]')) {
     const a = document.createElement('a'); a.href = 'beheer.html'; a.textContent = 'Beheer';
     nav.insertBefore(a, nav.querySelector('.nav-cta'));
   }
   const foot = document.querySelector('.foot-inner');
   if (foot) {
-    const a = document.createElement('a'); a.href = 'beheer.html'; a.className = 'foot-login'; a.textContent = ingelogd ? 'Beheer' : 'Inloggen organisatie';
+    const a = document.createElement('a'); a.href = 'beheer.html'; a.className = 'foot-login'; a.textContent = beheer ? 'Beheer' : 'Inloggen organisatie';
     foot.appendChild(a);
   }
 })();
@@ -659,61 +677,3 @@ const music = (() => {
   try { wanted = localStorage.getItem('cc-music') === 'on'; } catch {}
   if (wanted) { addEventListener('pointerdown', resume); addEventListener('keydown', resume); }
 })();
-
-// Aanmeldformulier: controleert de velden en slaat de aanmelding op in Supabase (sleutels in config.js)
-const form = document.getElementById('aanmelden');
-if (form) {
-  const cfg = window.CC_CONFIG || {};
-  const msg = form.querySelector('.form-msg');
-  const show = (text, error) => { msg.textContent = text; msg.classList.toggle('error', !!error); msg.hidden = false; };
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const fields = [...form.querySelectorAll('input:not([name=website])')];
-    fields.forEach(f => f.classList.toggle('invalid', !f.checkValidity()));
-    const firstBad = fields.find(f => !f.checkValidity());
-    if (firstBad) { show('Vul alle verplichte velden goed in.', true); firstBad.focus(); return; }
-
-    // Spambot heeft het verborgen veld ingevuld: doe alsof het gelukt is
-    if (form.website.value) { form.reset(); show('Bedankt! Je aanmelding is binnen.'); return; }
-
-    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { show('Aanmelden is nog niet geopend. Je aanmelding is niet verstuurd.'); return; }
-
-    const data = {
-      naam: form.naam.value.trim(),
-      minecraft: form.minecraft.value.trim(),
-      discord: form.discord.value.trim(),
-      email: form.email.value.trim(),
-      kanaal: form.kanaal.value.trim(),
-      microfoon: form.microfoon.checked,
-      camera: form.camera.checked,
-      voorwaarden_akkoord: form.regels.checked,
-      voorwaarden_versie: cfg.voorwaardenVersie || ''
-    };
-
-    const btn = form.querySelector('button');
-    btn.disabled = true;
-    try {
-      const res = await fetch(cfg.supabaseUrl.replace(/\/$/, '') + '/rest/v1/aanmeldingen', {
-        method: 'POST',
-        headers: {
-          apikey: cfg.supabaseAnonKey,
-          Authorization: 'Bearer ' + cfg.supabaseAnonKey,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify(data)
-      });
-      if (res.status === 409) { show('Met deze Minecraft-naam of dit e-mailadres is al iemand aangemeld.', true); return; }
-      if (!res.ok) throw new Error(res.status);
-      form.reset();
-      show('Bedankt! Je aanmelding is binnen. We nemen contact met je op via Discord.');
-    } catch {
-      show('Versturen lukte niet. Probeer het later opnieuw.', true);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  form.addEventListener('input', e => e.target.classList.remove('invalid'));
-}

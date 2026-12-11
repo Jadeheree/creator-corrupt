@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-2">
+<link rel="stylesheet" href="style.css?v=20261211-4">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -34,51 +34,116 @@
     <header class="section-head">
       <p class="eyebrow">Doe mee</p>
       <h2>Aanmelden</h2>
-      <p>Wil je meedoen als creator? Vul het formulier in. Je hoort van ons via Discord.</p>
+      <p>Wil je meedoen als creator? Aanmelden gaat in drie stappen: log in met Twitch, vul je gegevens in en kies je spot in de lobby.</p>
     </header>
 
-    <!-- Aanmeldingen gaan naar Supabase. Vul de sleutels in config.js in, zie SETUP.md. -->
-    <form class="form" id="aanmelden" novalidate>
-      <!-- Verborgen veld tegen spambots: mensen zien dit niet en laten het leeg -->
-      <div class="hp" aria-hidden="true"><label>Laat dit leeg <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <ol class="aan-steps" aria-label="Stappen">
+      <li data-step="1"><span>01</span>Inloggen</li>
+      <li data-step="2"><span>02</span>Gegevens</li>
+      <li data-step="3"><span>03</span>Spot kiezen</li>
+    </ol>
 
-      <label class="field">
-        <span>Naam</span>
-        <input type="text" name="naam" autocomplete="name" required>
-      </label>
+    <p class="form-msg" id="aan-status" role="status" hidden></p>
 
-      <label class="field">
-        <span>Minecraft Java-naam</span>
-        <input type="text" name="minecraft" autocomplete="off" required pattern="[A-Za-z0-9_]{3,16}" title="3 tot 16 tekens: letters, cijfers en _">
-      </label>
+    <!-- Stap 1: inloggen met Twitch -->
+    <section class="aan-card" id="stap-login" aria-labelledby="stap-login-t">
+      <header class="aan-card-head"><span class="aan-nr">01</span><h3 id="stap-login-t">Inloggen</h3></header>
+      <div id="login-uit">
+        <p>Log in met je Twitch-account. Zo weten we zeker dat jij het bent, en kun je later je spot kiezen.</p>
+        <button class="btn btn-twitch" type="button" id="login-twitch">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+          Inloggen met Twitch
+        </button>
+        <p class="aan-small">We gebruiken alleen je Twitch-naam en je e-mailadres van Twitch. We posten niets namens jou.</p>
+      </div>
+      <div class="aan-who" id="login-aan" hidden>
+        <img id="login-foto" alt="" width="48" height="48">
+        <div><span class="aan-small">Ingelogd als</span><b id="login-naam"></b></div>
+        <button class="btn btn-ghost" type="button" id="login-uitloggen">Uitloggen</button>
+      </div>
+    </section>
 
-      <label class="field">
-        <span>Discord-naam</span>
-        <input type="text" name="discord" autocomplete="off" required>
-      </label>
+    <!-- Stap 2: gegevens -->
+    <section class="aan-card" id="stap-gegevens" aria-labelledby="stap-gegevens-t">
+      <header class="aan-card-head"><span class="aan-nr">02</span><h3 id="stap-gegevens-t">Gegevens</h3></header>
+      <p class="aan-lock" id="gegevens-slot">Log eerst in met Twitch.</p>
 
-      <label class="field">
-        <span>E-mailadres</span>
-        <input type="email" name="email" autocomplete="email" required>
-      </label>
+      <form class="form" id="aanmelden" novalidate hidden>
+        <!-- Verborgen veld tegen spambots: mensen zien dit niet en laten het leeg -->
+        <div class="hp" aria-hidden="true"><label>Laat dit leeg <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
-      <label class="field">
-        <span>Link naar je kanaal <small>Twitch, YouTube of TikTok</small></span>
-        <input type="url" name="kanaal" placeholder="https://www.twitch.tv/..." required>
-      </label>
+        <label class="field">
+          <span>Naam</span>
+          <input type="text" name="naam" autocomplete="name" required maxlength="80">
+        </label>
 
-      <fieldset class="checks">
-        <label class="check"><input type="checkbox" name="microfoon" value="ja" required><span>Ik heb een verstaanbare microfoon</span></label>
-        <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
-        <label class="check"><input type="checkbox" name="regels" value="akkoord" required><span>Ik heb de <a href="regels.html">regels en voorwaarden</a> gelezen en ga akkoord</span></label>
-      </fieldset>
+        <label class="field">
+          <span>Minecraft Java-naam</span>
+          <input type="text" name="minecraft" autocomplete="off" required pattern="[A-Za-z0-9_]{3,16}" title="3 tot 16 tekens: letters, cijfers en _">
+        </label>
 
-      <p class="form-msg" role="status" hidden></p>
+        <label class="field">
+          <span>Discord-naam</span>
+          <input type="text" name="discord" autocomplete="off" required maxlength="40">
+        </label>
 
-      <button class="btn" type="submit">Aanmelding versturen</button>
-    </form>
+        <label class="field">
+          <span>E-mailadres</span>
+          <input type="email" name="email" autocomplete="email" required maxlength="120">
+        </label>
+
+        <label class="field">
+          <span>Link naar je kanaal <small>Twitch, YouTube of TikTok</small></span>
+          <input type="url" name="kanaal" placeholder="https://www.twitch.tv/..." required maxlength="200">
+        </label>
+
+        <fieldset class="checks">
+          <label class="check"><input type="checkbox" name="microfoon" value="ja" required><span>Ik heb een verstaanbare microfoon</span></label>
+          <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
+          <label class="check"><input type="checkbox" name="regels" value="akkoord" required><span>Ik heb de <a href="regels.html">regels en voorwaarden</a> gelezen en ga akkoord</span></label>
+        </fieldset>
+
+        <p class="form-msg" role="status" hidden></p>
+
+        <button class="btn" type="submit">Aanmelding versturen</button>
+      </form>
+
+      <dl class="aan-summary" id="gegevens-klaar" hidden></dl>
+    </section>
+
+    <!-- Stap 3: spot in de lobby -->
+    <section class="aan-card" id="stap-spot" aria-labelledby="stap-spot-t">
+      <header class="aan-card-head"><span class="aan-nr">03</span><h3 id="stap-spot-t">Spot kiezen</h3></header>
+      <p>Kies één spot in de lobby. Je keuze is <b>definitief</b>: daarna kun je niet meer wisselen en is de spot voor niemand anders beschikbaar.</p>
+      <p class="aan-lock" id="spot-slot">Log in en meld je aan om een spot te kiezen. Je kunt de lijst wel al bekijken.</p>
+      <p class="aan-mijn" id="spot-mijn" hidden></p>
+
+      <div class="spot-bar">
+        <p class="spot-count" id="spot-count">Spots laden…</p>
+        <ul class="spot-legend" aria-label="Uitleg">
+          <li><i class="vrij"></i>Vrij</li>
+          <li><i class="bezet"></i>Bezet</li>
+          <li><i class="mijn"></i>Jouw spot</li>
+        </ul>
+        <label class="check spot-filter"><input type="checkbox" id="spot-alleen-vrij"><span>Alleen vrije spots</span></label>
+      </div>
+
+      <ul class="spot-grid" id="spot-grid" aria-live="polite"></ul>
+    </section>
+
+    <dialog class="aan-dialog" id="spot-dialog" aria-labelledby="spot-dialog-t">
+      <form method="dialog">
+        <h3 id="spot-dialog-t">Spot <span id="spot-dialog-nr"></span> kiezen?</h3>
+        <p>Je kiest <b id="spot-dialog-naam"></b>. Dit is definitief: je kunt daarna niet meer wisselen.</p>
+        <div class="aan-dialog-knoppen">
+          <button class="btn btn-ghost" value="nee">Annuleren</button>
+          <button class="btn" value="ja" id="spot-dialog-ja">Ja, deze spot</button>
+        </div>
+      </form>
+    </dialog>
   </div>
 </main>
+
 
 <footer class="foot">
   <div class="wrap">
@@ -111,7 +176,9 @@
   </div>
 </footer>
 
-<script src="config.js?v=20261119-1"></script>
-<script src="script.js?v=20261211-1"></script>
+<script src="config.js?v=20261211-4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="script.js?v=20261211-4"></script>
+<script src="aanmelden.js?v=20261211-4"></script>
 </body>
 </html>
