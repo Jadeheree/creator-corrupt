@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-5">
+<link rel="stylesheet" href="style.css?v=20261211-6">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -37,7 +37,7 @@
       <p>Wil je meedoen als creator? Aanmelden gaat in drie stappen: log in met Twitch, vul je gegevens in en kies je spot in de lobby.</p>
     </header>
 
-    <ol class="aan-steps" aria-label="Stappen">
+    <ol class="aan-steps" aria-label="Stappen" hidden>
       <li data-step="1"><span>01</span>Inloggen</li>
       <li data-step="2"><span>02</span>Gegevens</li>
       <li data-step="3"><span>03</span>Spot kiezen</li>
@@ -64,7 +64,7 @@
     </section>
 
     <!-- Stap 2: gegevens -->
-    <section class="aan-card" id="stap-gegevens" aria-labelledby="stap-gegevens-t">
+    <section class="aan-card" id="stap-gegevens" aria-labelledby="stap-gegevens-t" hidden>
       <header class="aan-card-head"><span class="aan-nr">02</span><h3 id="stap-gegevens-t">Gegevens</h3></header>
       <p class="aan-lock" id="gegevens-slot">Log eerst in met Twitch.</p>
 
@@ -197,10 +197,10 @@
     </section>
 
     <!-- Stap 3: spot in de lobby -->
-    <section class="aan-card" id="stap-spot" aria-labelledby="stap-spot-t">
+    <section class="aan-card" id="stap-spot" aria-labelledby="stap-spot-t" hidden>
       <header class="aan-card-head"><span class="aan-nr">03</span><h3 id="stap-spot-t">Spot kiezen</h3></header>
       <p>Kies één spot in de lobby. Je keuze is <b>definitief</b>: daarna kun je niet meer wisselen en is de spot voor niemand anders beschikbaar.</p>
-      <p class="aan-lock" id="spot-slot">Log in en meld je aan om een spot te kiezen. Je kunt de lijst wel al bekijken.</p>
+      <p class="aan-lock" id="spot-slot">Meld je eerst aan in stap 2 om een spot te kiezen. De lijst kun je al wel bekijken.</p>
       <p class="aan-mijn" id="spot-mijn" hidden></p>
 
       <div class="spot-bar">
@@ -275,6 +275,6 @@
 <script src="config.js?v=20261211-4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-4"></script>
-<script src="aanmelden.js?v=20261211-5"></script>
+<script src="aanmelden.js?v=20261211-6"></script>
 </body>
 </html>

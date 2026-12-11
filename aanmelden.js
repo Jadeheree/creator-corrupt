@@ -256,6 +256,7 @@
 
   // ---------- stap 3: spots ----------
   async function laadSpots() {
+    if (!sessie) { spots = []; return; }   // de lobby is alleen zichtbaar als je bent ingelogd
     const { data, error } = await db.rpc('spots_lijst');
     if (error) { $('spot-count').textContent = 'De spots laden lukte niet.'; return; }
     spots = data || [];
@@ -329,7 +330,13 @@
   }
 
   // ---------- alles bijwerken ----------
-  function alles() { toonLogin(); toonGegevens(); toonSpots(); stappen(); }
+  function alles() {
+    // Uitgelogd zie je alleen het inlogblok
+    document.querySelector('.aan-steps').hidden = !sessie;
+    $('stap-gegevens').hidden = !sessie;
+    $('stap-spot').hidden = !sessie;
+    toonLogin(); toonGegevens(); toonSpots(); stappen();
+  }
 
   async function start() {
     const { data } = await db.auth.getSession();
@@ -342,7 +349,7 @@
   }
   db.auth.onAuthStateChange((evt, s) => {
     if (evt === 'SIGNED_IN' && !sessie) { sessie = s; laadAanmelding().then(laadTijden).then(() => { alles(); laadSpots(); }); }
-    if (evt === 'SIGNED_OUT') { sessie = null; aanmelding = null; alles(); laadSpots(); }
+    if (evt === 'SIGNED_OUT') { sessie = null; aanmelding = null; spots = []; tijden = []; alles(); }
   });
 
   // Spots blijven actueel: elke 20 seconden, en meteen als je terugkomt op het tabblad

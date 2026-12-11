@@ -51,7 +51,7 @@ grant insert, select on public.aanmeldingen to authenticated;
 
 -- ===========================================================
 -- 2. De lobby: 60 spots
---    Iedereen ziet de lijst (vrij of bezet), maar niet wie welke spot heeft.
+--    Ingelogde mensen zien de lijst (vrij of bezet), maar niet wie welke spot heeft.
 --    Kiezen kan alleen via kies_spot(): ingelogd, aangemeld en nog geen spot. Definitief.
 -- ===========================================================
 
@@ -84,7 +84,7 @@ language sql stable security definer set search_path = public as $$
   order by s.nummer;
 $$;
 revoke execute on function public.spots_lijst() from public;
-grant execute on function public.spots_lijst() to anon, authenticated;
+grant execute on function public.spots_lijst() to authenticated;
 
 -- Een spot kiezen (definitief)
 create or replace function public.kies_spot(p_nummer integer) returns void
