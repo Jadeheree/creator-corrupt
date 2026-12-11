@@ -40,9 +40,8 @@
     return plek;
   }
 
-  // Datum per dag, als de startdatum in config.js staat
+  // Startdatum uit config.js: alleen om het boek op de dag van vandaag te openen
   const start = /^\d{4}-\d{2}-\d{2}$/.test(cfg.eventStart || '') ? new Date(cfg.eventStart + 'T12:00:00') : null;
-  const datumVan = dag => start ? new Date(start.getTime() + (dag - 1) * 86400e3).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   const vandaag = () => {
     if (!start) return 1;
     const n = Math.floor((Date.now() - start.getTime() + 12 * 3600e3) / 86400e3) + 1;
@@ -63,12 +62,12 @@
   } : {
     async laden() {
       notities = {};
-      const { data, error } = await db.from('logboek').select('dag, deelnemer, notitie, aangemaakt_op').order('aangemaakt_op');
+      const { data, error } = await db.from('logboek').select('dag, deelnemer, notitie, rol, aangemaakt_op').order('aangemaakt_op');
       if (error) { zeg('Je logboek laden lukte niet. Probeer het later opnieuw.', true); return; }
-      (data || []).forEach(r => (notities[r.dag] = notities[r.dag] || []).push({ deelnemer: r.deelnemer, notitie: r.notitie }));
+      (data || []).forEach(r => (notities[r.dag] = notities[r.dag] || []).push({ deelnemer: r.deelnemer, notitie: r.notitie, rol: r.rol || 'verdacht' }));
     },
     toevoegen: (dag, deelnemer) => db.from('logboek').insert({ dag, deelnemer, notitie: '' }),
-    wijzigen: (dag, deelnemer, notitie) => db.from('logboek').update({ notitie }).eq('dag', dag).eq('deelnemer', deelnemer),
+    wijzigen: (dag, deelnemer, velden) => db.from('logboek').update(velden).eq('dag', dag).eq('deelnemer', deelnemer),
     wissen: (dag, deelnemer) => db.from('logboek').delete().eq('dag', dag).eq('deelnemer', deelnemer)
   };
 
@@ -82,13 +81,50 @@
     pagina = eerste(pagina);
     const dagen = breed.matches ? [pagina, pagina + 1].filter(d => d <= DAGEN) : [pagina];
     const spread = $('lb-spread');
+    const oud = [...spread.querySelectorAll(':scope > .lb-pagina')].map(p => p.cloneNode(true));
     spread.replaceChildren(...dagen.map(paginaVan));
-    // omslaan van de bladzijde, zoals in een boek
-    spread.classList.remove('lb-om-v', 'lb-om-t');
-    if (richting && !rustig.matches) { void spread.offsetWidth; spread.classList.add(richting > 0 ? 'lb-om-v' : 'lb-om-t'); }
+    if (richting && !rustig.matches && oud.length) omslaan(spread, oud, richting);
     $('lb-vorige').disabled = pagina <= 1;
     $('lb-volgende').disabled = pagina + dagen.length > DAGEN;
     $('lb-dagkeuze').value = String(pagina);
+  }
+
+  // Omslaan zoals een echt boek: het blad draait om de rug in het midden.
+  // Vooruit gaat de rechterpagina naar links, met op de achterkant de nieuwe linkerpagina; terug precies andersom.
+  function omslaan(spread, oud, richting) {
+    const nieuw = [...spread.children];
+    const sv = spread.getBoundingClientRect();
+    const plaats = (e, op) => { const r = op.getBoundingClientRect(); Object.assign(e.style, { left: r.left - sv.left + 'px', top: r.top - sv.top + 'px', width: r.width + 'px', height: r.height + 'px' }); };
+    const vak = (cls, pag) => { const d = document.createElement('div'); d.className = cls; d.inert = true; d.setAttribute('aria-hidden', 'true'); if (pag) d.append(pag); return d; };
+    const vooruit = richting > 0;
+    const twee = nieuw.length > 1 && oud.length > 1;
+    const blad = vak('lb-blad');
+    let dek = null;
+    if (twee) {
+      // het blad ligt eerst op de oude pagina en valt aan de andere kant neer
+      blad.classList.add(vooruit ? 'lb-blad-v' : 'lb-blad-t');
+      blad.append(vak('lb-blad-voor', oud[vooruit ? 1 : 0]), vak('lb-blad-achter', nieuw[vooruit ? 0 : 1].cloneNode(true)));
+      dek = vak('lb-dek', oud[vooruit ? 0 : 1]);
+      plaats(dek, nieuw[vooruit ? 0 : 1]);
+      plaats(blad, nieuw[vooruit ? 1 : 0]);
+    } else if (vooruit) {
+      // één pagina (telefoon): de oude pagina draait weg naar links
+      blad.classList.add('lb-blad-v');
+      blad.append(vak('lb-blad-voor', oud[0]));
+      plaats(blad, nieuw[0]);
+    } else {
+      // terug: de vorige pagina komt van links terug over de oude heen
+      blad.classList.add('lb-blad-in');
+      blad.append(vak('lb-blad-voor', nieuw[0].cloneNode(true)));
+      dek = vak('lb-dek', oud[0]);
+      plaats(dek, nieuw[0]);
+      plaats(blad, nieuw[0]);
+    }
+    if (dek) spread.append(dek);
+    spread.append(blad);
+    const klaar = () => { blad.remove(); if (dek) dek.remove(); };
+    blad.addEventListener('animationend', e => { if (e.target === blad) klaar(); });
+    setTimeout(klaar, 1200);
   }
 
   function paginaVan(dag) {
@@ -102,9 +138,6 @@
     kop.appendChild(titel);
     const nr = document.createElement('span'); nr.className = 'lb-paginanr'; nr.textContent = `Pagina ${dag} van ${DAGEN}`;
     kop.appendChild(nr);
-    const datum = datumVan(dag);
-    if (datum) { const d = document.createElement('span'); d.className = 'lb-datum'; d.textContent = datum; kop.appendChild(d); }
-    if (start && dag === vandaag()) { const v = document.createElement('span'); v.className = 'lb-vandaag'; v.textContent = 'Vandaag'; kop.appendChild(v); }
 
     // Een pagina is te lezen, of (na Bewerken) aan te passen tot je op Opslaan klikt
     const bewerk = bewerkDagen.has(dag);
@@ -114,18 +147,20 @@
     const lijst = document.createElement('ol');
     lijst.className = 'lb-items';
     const items = notities[dag] || [];
-    items.forEach(it => lijst.appendChild(bewerk ? itemVan(dag, it) : leesItem(it)));
+    // in de leesstand staan zeker corrupt bovenaan, dan verdacht, dan veilig
+    const opRol = bewerk ? items : [...items].sort((a, b) => ROL_VOLGORDE.indexOf(rolVan(a)) - ROL_VOLGORDE.indexOf(rolVan(b)));
+    opRol.forEach(it => lijst.appendChild(bewerk ? itemVan(dag, it) : leesItem(it)));
 
     const leeg = document.createElement('p');
     leeg.className = 'lb-leeg';
-    leeg.textContent = bewerk ? 'Nog niemand verdacht. Voeg hieronder een verdachte toe.' : 'Nog niemand verdacht op deze dag.';
+    leeg.textContent = bewerk ? 'Nog niemand op deze pagina. Voeg hieronder iemand toe.' : 'Nog niemand op deze pagina.';
     leeg.hidden = items.length > 0;
 
     const plus = document.createElement('button');
     plus.type = 'button'; plus.className = 'lb-plus';
-    plus.textContent = '+ Verdachte toevoegen';
+    plus.textContent = '+ Persoon toevoegen';
     plus.disabled = items.length >= PER_PAGINA;
-    if (plus.disabled) plus.textContent = 'Pagina vol (' + PER_PAGINA + ' verdachten)';
+    if (plus.disabled) plus.textContent = 'Pagina vol (' + PER_PAGINA + ' personen)';
     plus.onclick = () => kiezer(dag);
 
     const knoppen = document.createElement('div');
@@ -164,11 +199,22 @@
 
   const bewerkDagen = new Set(), bewaarders = new Map();
 
+  // Rollen: wat denk jij van deze persoon?
+  const ROLLEN = { corrupt: ['☠', 'Zeker corrupt'], verdacht: ['?', 'Verdacht'], veilig: ['✔', 'Veilig'] };
+  const ROL_VOLGORDE = ['corrupt', 'verdacht', 'veilig'];
+  const rolVan = it => ROLLEN[it.rol] ? it.rol : 'verdacht';
+  function rolLabel(rol) {
+    const s = document.createElement('span');
+    s.className = 'lb-rol lb-rol-' + rol;
+    s.textContent = ROLLEN[rol][0] + ' ' + ROLLEN[rol][1];
+    return s;
+  }
+
   // Leesstand: hoofdje, naam en je notitie als tekst
   function leesItem(it) {
     const p = perSleutel[it.deelnemer];
     const li = document.createElement('li');
-    li.className = 'lb-item lb-lees';
+    li.className = 'lb-item lb-lees lb-is-' + rolVan(it);
     const rechts = document.createElement('div');
     rechts.className = 'lb-rechts';
     const naam = document.createElement('strong');
@@ -177,7 +223,10 @@
     const tekst = document.createElement('p');
     tekst.className = 'lb-tekst' + (it.notitie ? '' : ' leeg');
     tekst.textContent = it.notitie || 'Nog geen notitie.';
-    rechts.append(naam, tekst);
+    const regel = document.createElement('div');
+    regel.className = 'lb-regel';
+    regel.append(naam, rolLabel(rolVan(it)));
+    rechts.append(regel, tekst);
     li.append(hoofdje(p), rechts);
     return li;
   }
@@ -185,13 +234,13 @@
   function itemVan(dag, it) {
     const p = perSleutel[it.deelnemer];
     const li = document.createElement('li');
-    li.className = 'lb-item';
+    li.className = 'lb-item lb-is-' + rolVan(it);
     const naam = document.createElement('strong');
     naam.className = 'lb-naam';
     naam.textContent = p ? p.naam : 'Onbekende deelnemer';
     const weg = document.createElement('button');
     weg.type = 'button'; weg.className = 'lb-weg';
-    weg.setAttribute('aria-label', (p ? p.naam : 'Deze verdachte') + ' weghalen van dag ' + dag);
+    weg.setAttribute('aria-label', (p ? p.naam : 'Deze persoon') + ' weghalen van dag ' + dag);
     weg.textContent = '×';
     weg.onclick = async () => {
       if (it.notitie && !confirm(`${naam.textContent} en je notitie weghalen van dag ${dag}?`)) return;
@@ -204,7 +253,7 @@
     const tekst = document.createElement('textarea');
     tekst.className = 'lb-notitie';
     tekst.rows = 2; tekst.maxLength = MAX_TEKST;
-    tekst.placeholder = 'Waarom is deze persoon verdacht?';
+    tekst.placeholder = 'Waarom denk je dit? Wat zag je?';
     tekst.value = it.notitie || '';
     tekst.setAttribute('aria-label', 'Notitie over ' + naam.textContent + ' op dag ' + dag);
     const status = document.createElement('span');
@@ -215,7 +264,7 @@
       if (tekst.value === laatst) return true;
       const waarde = tekst.value; laatst = waarde; it.notitie = waarde;
       status.textContent = 'Opslaan…';
-      const { error } = await opslag.wijzigen(dag, it.deelnemer, waarde);
+      const { error } = await opslag.wijzigen(dag, it.deelnemer, { notitie: waarde });
       status.textContent = error ? 'Niet opgeslagen' : 'Opgeslagen';
       status.classList.toggle('fout', !!error);
       if (error) laatst = null;
@@ -230,12 +279,41 @@
     const regel = document.createElement('div');
     regel.className = 'lb-regel';
     regel.append(naam, status, weg);
-    rechts.append(regel, tekst);
+    // Rol kiezen: veilig, verdacht of zeker corrupt (wordt meteen bewaard)
+    const rollen = document.createElement('div');
+    rollen.className = 'lb-rollen';
+    rollen.setAttribute('role', 'radiogroup');
+    rollen.setAttribute('aria-label', 'Rol van ' + naam.textContent);
+    ROL_VOLGORDE.slice().reverse().forEach(rol => {
+      const k = document.createElement('button');
+      k.type = 'button'; k.className = 'lb-rolknop lb-rol-' + rol;
+      k.setAttribute('role', 'radio');
+      k.setAttribute('aria-checked', String(rolVan(it) === rol));
+      k.textContent = ROLLEN[rol][0] + ' ' + ROLLEN[rol][1];
+      k.onclick = async () => {
+        if (rolVan(it) === rol) return;
+        const was = rolVan(it);
+        it.rol = rol;
+        rollen.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b === k)));
+        li.className = 'lb-item lb-is-' + rol;
+        status.textContent = 'Opslaan…'; status.classList.remove('fout');
+        const { error } = await opslag.wijzigen(dag, it.deelnemer, { rol });
+        if (error) {
+          it.rol = was; li.className = 'lb-item lb-is-' + was;
+          rollen.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.classList.contains('lb-rol-' + was))));
+          status.textContent = 'Niet opgeslagen'; status.classList.add('fout'); return;
+        }
+        status.textContent = 'Opgeslagen';
+      };
+      rollen.appendChild(k);
+    });
+
+    rechts.append(regel, rollen, tekst);
     li.append(hoofdje(p), rechts);
     return li;
   }
 
-  // Verdachte kiezen
+  // Persoon kiezen
   const dialoog = $('lb-kies');
   let kiesDag = 1;
   function kiezer(dag) {
@@ -269,7 +347,7 @@
     const items = notities[dag] = notities[dag] || [];
     if (items.some(x => x.deelnemer === p.key)) { zeg(`${p.naam} staat al op dag ${dag}.`); return; }
     if (items.length >= PER_PAGINA) { zeg(`Dag ${dag} is vol.`, true); return; }
-    const it = { deelnemer: p.key, notitie: '' };
+    const it = { deelnemer: p.key, notitie: '', rol: 'verdacht' };
     items.push(it);
     dialoog.close();
     const { error } = await opslag.toevoegen(dag, p.key);

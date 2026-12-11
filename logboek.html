@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Pixelify+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-20">
+<link rel="stylesheet" href="style.css?v=20261211-23">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -34,7 +34,7 @@
     <header class="section-head">
       <p class="eyebrow">Logboek</p>
       <h2>Wie is corrupt?</h2>
-      <p>Hou elke dag bij wie jij verdenkt en waarom. Elke pagina is één dag van het event. Zet er de hoofdjes van je verdachten in en schrijf erbij wat je zag. Je logboek is privé: alleen jij kunt het lezen.</p>
+      <p>Hou elke dag bij wie jij verdenkt en waarom. Elke pagina is één dag van het event. Zet er de hoofdjes in van wie je iets vindt, geef ze een rol (veilig, verdacht of zeker corrupt) en schrijf erbij wat je zag. Je logboek is privé: alleen jij kunt het lezen.</p>
     </header>
 
     <p class="cast-note" id="lb-demo" hidden>Voorbeeld: de deelnemers worden binnenkort bekendgemaakt. Tot dan probeer je het logboek met genummerde hoofdjes, en wordt alles alleen in deze browser bewaard.</p>
@@ -86,7 +86,7 @@
 
   <dialog class="aan-dialog lb-kies" id="lb-kies" aria-labelledby="lb-kies-t">
     <form method="dialog">
-      <h3 id="lb-kies-t">Verdachte toevoegen aan <span id="lb-kies-dag"></span></h3>
+      <h3 id="lb-kies-t">Persoon toevoegen aan <span id="lb-kies-dag"></span></h3>
       <input type="search" id="lb-zoek" placeholder="Zoek een deelnemer" aria-label="Zoek een deelnemer">
       <ul class="lb-kies-grid" id="lb-kies-grid"></ul>
       <div class="aan-dialog-knoppen"><button class="btn btn-ghost" value="sluit">Sluiten</button></div>
@@ -127,9 +127,9 @@
 </footer>
 
 <script src="deelnemers.js?v=20261211-9"></script>
-<script src="config.js?v=20261211-5"></script>
+<script src="config.js?v=20261211-6"></script>
 <script src="script.js?v=20261211-10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="logboek.js?v=20261211-5"></script>
+<script src="logboek.js?v=20261211-9"></script>
 </body>
 </html>

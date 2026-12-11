@@ -912,3 +912,50 @@ footer.foot{padding-bottom:84px}
 .adm-alleen-lezen .adm-status:disabled{opacity:1;cursor:default}
 .lb-items{overflow-x:hidden;overflow-y:auto;padding:2px 6px 6px 2px;scrollbar-color:var(--papier-3) transparent}
 @media(min-width:900px){.lb-boekblok,.lb-nav{position:relative;left:48px}.lb-boekblok{max-width:min(1240px,calc(100vw - 400px))}}
+
+/* Logboek: echt omslaan, het blad draait om de rug van het boek */
+.lb-spread{position:relative}
+.lb-om-v .lb-pagina,.lb-om-t .lb-pagina{animation:none}
+.lb-blad,.lb-dek{position:absolute;z-index:3;pointer-events:none}
+.lb-dek{z-index:2}
+.lb-blad{transform-style:preserve-3d;animation:.75s cubic-bezier(.45,.05,.3,1) both}
+.lb-blad-voor,.lb-blad-achter{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lb-blad-achter{transform:rotateY(180deg)}
+.lb-blad .lb-pagina,.lb-dek .lb-pagina{height:100%;min-height:0;margin:0;overflow:hidden}
+.lb-dek .lb-pagina{height:100%}
+.lb-blad-voor::after,.lb-blad-achter::after{content:'';position:absolute;inset:0;pointer-events:none;animation:inherit;animation-name:lb-schaduw}
+.lb-blad-v .lb-blad-voor::after,.lb-blad-t .lb-blad-achter::after,.lb-blad-in .lb-blad-voor::after{background:linear-gradient(to right,rgba(40,20,5,.45),rgba(40,20,5,0) 55%)}
+.lb-blad-t .lb-blad-voor::after,.lb-blad-v .lb-blad-achter::after{background:linear-gradient(to left,rgba(40,20,5,.45),rgba(40,20,5,0) 55%)}
+.lb-blad-v{transform-origin:left center;animation-name:lb-blad-v}
+.lb-blad-t{transform-origin:right center;animation-name:lb-blad-t}
+.lb-blad-in{transform-origin:left center;animation-name:lb-blad-in}
+@keyframes lb-blad-v{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes lb-blad-t{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes lb-blad-in{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+@keyframes lb-schaduw{0%,100%{opacity:0}50%{opacity:1}}
+
+/* Logboek: rollen veilig, verdacht en zeker corrupt */
+.lb-rol{display:inline-block;padding:1px 7px;font:600 .78rem/1.5 'Pixelify Sans',var(--mono);border:2px solid currentColor;white-space:nowrap}
+.lb-rol-veilig{color:#3c7a2a;background:#dcefc9}
+.lb-rol-verdacht{color:#9a6a00;background:#fbe6a8}
+.lb-rol-corrupt{color:#e9dcff;background:#2a1640;border-color:#7b3fe4}
+.lb-rollen{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.lb-rolknop{font:600 .8rem/1.4 'Pixelify Sans',var(--mono);padding:3px 9px;cursor:pointer;border:2px solid #a8895a;background:#efe0bd;color:#6b5434;opacity:.75}
+.lb-rolknop:hover{opacity:1}
+.lb-rolknop[aria-checked="true"]{opacity:1;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+.lb-rolknop.lb-rol-veilig[aria-checked="true"]{color:#2f6420;background:#cbe8b3;border-color:#3c7a2a}
+.lb-rolknop.lb-rol-verdacht[aria-checked="true"]{color:#7a5300;background:#f7d77a;border-color:#9a6a00}
+.lb-rolknop.lb-rol-corrupt[aria-checked="true"]{color:#f1e8ff;background:#2a1640;border-color:#7b3fe4}
+.lb-rolknop:focus-visible{outline:2px solid #7b3fe4;outline-offset:2px}
+.lb-item.lb-is-veilig .lb-hoofd{outline:3px solid #3c7a2a}
+.lb-item.lb-is-verdacht .lb-hoofd{outline:3px solid #c99410}
+.lb-item.lb-is-corrupt .lb-hoofd{outline:3px solid #7b3fe4;box-shadow:0 0 0 6px #120a1c}
+.lb-lees .lb-regel{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Logboek: de pagina's houden een vaste hoogte; is een pagina vol, dan scroll je in de lijst */
+.lb-pagina{display:flex;flex-direction:column;height:720px;min-height:0}
+.lb-pagina>.lb-kop,.lb-pagina>.lb-leeg,.lb-pagina>.lb-knoppen{flex:none}
+.lb-pagina>.lb-items{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:10px}
+.lb-items::-webkit-scrollbar{width:10px}
+.lb-items::-webkit-scrollbar-thumb{background:#c9ad7a;border:2px solid #f3e4c2}
+@media(max-width:899px){.lb-pagina{height:min(620px,calc(100vh - 140px))}}
