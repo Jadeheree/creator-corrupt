@@ -536,3 +536,6 @@ footer.foot{padding-bottom:84px}
 /* Footer */
 .foot{position:relative;background:rgba(5,3,8,.95);border-top:1px solid var(--line);padding:0 0 28px;font-size:.95rem;color:var(--muted)}
 .foot-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.adm-login{display:grid;gap:14px;justify-items:start;margin-top:8px}
+.btn-twitch{background:#6b3fd1;border-color:#8a63e8}
+.btn-twitch:hover{background:#7d52e6}

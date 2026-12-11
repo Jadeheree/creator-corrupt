@@ -1,4 +1,4 @@
-// Beheerpagina: inloggen met Supabase Auth. Alleen accounts in de tabel "beheerders" zien de gegevens;
+// Beheerpagina: inloggen met Twitch via Supabase Auth. Alleen accounts in de tabel "beheerders" zien de gegevens;
 // dat wordt in de database zelf afgedwongen (zie supabase.sql), niet alleen hier in de browser.
 (function beheer() {
   const cfg = window.CC_CONFIG || {};
@@ -16,6 +16,11 @@
     return;
   }
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const twitchNaam = u => { const m = (u && u.user_metadata) || {}; return m.nickname || m.preferred_username || m.name || m.full_name || m.slug || 'onbekend'; };
+
+  // Foutmelding van Twitch of Supabase na het terugkomen (bijvoorbeeld als je op Annuleren klikte)
+  const terug = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
+  if (terug.get('error')) say('Inloggen met Twitch lukte niet: ' + (terug.get('error_description') || terug.get('error')).replace(/\+/g, ' '), true);
 
   let rows = [];
   const TIERS = ['', 'Zeker corrupt', 'Verdacht', 'Twijfel', 'Vertrouw ik wel', 'Zeker creator'];
@@ -27,29 +32,23 @@
     const { data: me, error } = await db.from('beheerders').select('naam').eq('user_id', session.user.id).maybeSingle();
     if (error || !me) {
       app.hidden = true; loginForm.hidden = true;
-      say('Dit account heeft geen toegang tot beheer.', true);
+      say('Je bent ingelogd als ' + twitchNaam(session.user) + ', maar dit Twitch-account heeft geen toegang tot beheer.', true);
       const out = document.createElement('button'); out.className = 'btn btn-ghost'; out.textContent = 'Uitloggen';
       out.onclick = async () => { await db.auth.signOut(); location.reload(); };
       msg.after(out);
       return;
     }
     loginForm.hidden = true; app.hidden = false; say('');
-    $('adm-name').textContent = me.naam;
+    $('adm-name').textContent = me.naam + ' (Twitch: ' + twitchNaam(session.user) + ')';
     $('adm-intro').textContent = 'Hier zien jullie alles: aanmeldingen, tierlist-stemmen en de stream-overlays.';
     await Promise.all([loadAanmeldingen(), loadTier()]);
   }
 
   // Inloggen / uitloggen
-  loginForm.addEventListener('submit', async e => {
-    e.preventDefault();
-    const email = loginForm.email.value.trim(), password = loginForm.password.value;
-    if (!email || !password) { say('Vul je e-mailadres en wachtwoord in.', true); return; }
-    const btn = loginForm.querySelector('button'); btn.disabled = true;
-    const { error } = await db.auth.signInWithPassword({ email, password });
-    btn.disabled = false;
-    if (error) { say('Inloggen lukte niet. Controleer je e-mailadres en wachtwoord.', true); return; }
-    loginForm.reset();
-    show();
+  $('adm-twitch').addEventListener('click', async e => {
+    const knop = e.currentTarget; knop.disabled = true;
+    const { error } = await db.auth.signInWithOAuth({ provider: 'twitch', options: { redirectTo: location.origin + location.pathname } });
+    if (error) { knop.disabled = false; say('Inloggen met Twitch lukte niet. Probeer het opnieuw.', true); }
   });
   $('adm-logout').addEventListener('click', async () => { await db.auth.signOut(); location.reload(); });
 

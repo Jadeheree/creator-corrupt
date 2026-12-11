@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-1">
+<link rel="stylesheet" href="style.css?v=20261211-2">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -35,17 +35,16 @@
     <header class="section-head">
       <p class="eyebrow">Alleen voor de organisatie</p>
       <h2>Beheer</h2>
-      <p id="adm-intro">Log in met je account om aanmeldingen, stemmen en overlays te zien.</p>
+      <p id="adm-intro">Log in met Twitch om aanmeldingen, stemmen en overlays te zien.</p>
     </header>
 
     <p class="form-msg" id="adm-msg" role="status" hidden></p>
 
     <!-- Inloggen -->
-    <form class="form" id="adm-login" hidden novalidate>
-      <label class="field"><span>E-mailadres</span><input type="email" name="email" autocomplete="username" required></label>
-      <label class="field"><span>Wachtwoord</span><input type="password" name="password" autocomplete="current-password" required></label>
-      <button class="btn" type="submit">Inloggen</button>
-    </form>
+    <div class="adm-login" id="adm-login" hidden>
+      <button class="btn btn-twitch" type="button" id="adm-twitch">Inloggen met Twitch</button>
+      <p class="adm-note">Alleen de Twitch-accounts van de organisatie hebben toegang tot beheer.</p>
+    </div>
 
     <!-- Dashboard -->
     <div id="adm-app" hidden>
@@ -118,6 +117,6 @@
 <script src="config.js?v=20261119-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-1"></script>
-<script src="beheer.js?v=20261119-1"></script>
+<script src="beheer.js?v=20261211-2"></script>
 </body>
 </html>

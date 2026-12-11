@@ -14,18 +14,31 @@ Aanmeldingen bekijken: Supabase > **Table Editor > aanmeldingen**. Daar kun je z
 `tier_resultaten` (gemiddelde per deelnemer, dit toont de site). Bezoekers kunnen alleen stemmen toevoegen.
 Let op: er is geen login, dus iemand die zijn browsergegevens wist kan opnieuw stemmen. Voor een fan-tierlist is dat meestal prima.
 
-## 1b. Inloggen voor Bintje en Jade (beheerpagina)
-De pagina `beheer.html` toont aanmeldingen, tierlist-stemmen en de overlays. Alleen accounts in de tabel `beheerders` zien iets.
-1. Supabase > **Authentication > Sign In / Providers**: zet **Allow new users to sign up** uit (niemand anders kan dan een account maken).
-2. Supabase > **Authentication > Users > Add user > Create new user**: maak een account voor Bintje en een voor Jade (e-mail + wachtwoord, vink **Auto Confirm User** aan).
-3. Supabase > **SQL Editor**, voer uit (met jullie eigen e-mailadressen):
+## 1b. Inloggen met Twitch (beheerpagina)
+De pagina `beheer.html` toont aanmeldingen, tierlist-stemmen en de overlays. Iedereen logt in met Twitch,
+maar alleen accounts in de tabel `beheerders` zien iets. Dat regelt de database zelf.
+1. Supabase > **Authentication > Sign In / Providers > Twitch**: kopieer de **Callback URL**
+   (zoiets als `https://JOUW-PROJECT.supabase.co/auth/v1/callback`).
+2. Maak een Twitch-app op https://dev.twitch.tv/console/apps/create:
+   - **OAuth Redirect URLs**: de Callback URL uit stap 1
+   - **Category**: Website Integration, **Client Type**: Confidential
+   - Kopieer de **Client ID** en maak een **New Secret**.
+3. Terug in Supabase bij Twitch: zet hem aan, plak de Client ID en het Client Secret en klik op **Save**.
+   Het Client Secret komt nooit in de site of op GitHub.
+4. Supabase > **Authentication > URL Configuration**:
+   - **Site URL**: `https://creator-corrupt.vercel.app`
+   - **Redirect URLs**: voeg `https://creator-corrupt.vercel.app/**` toe
+5. Bintje en Jade loggen één keer in via **Inloggen organisatie** onderaan de site. Ze zien dan nog
+   "geen toegang". Voer daarna in de **SQL Editor** uit:
    ```sql
    insert into public.beheerders (user_id, naam)
-   select id, 'bintje__' from auth.users where email = 'EMAIL-VAN-BINTJE';
+   select user_id, 'bintje__' from auth.identities
+   where provider = 'twitch' and lower('bintje__') in (lower(identity_data->>'nickname'), lower(identity_data->>'name'), lower(identity_data->>'preferred_username'), lower(identity_data->>'slug'));
    insert into public.beheerders (user_id, naam)
-   select id, 'Jadeheree' from auth.users where email = 'EMAIL-VAN-JADE';
+   select user_id, 'Jadeheree' from auth.identities
+   where provider = 'twitch' and lower('Jadeheree') in (lower(identity_data->>'nickname'), lower(identity_data->>'name'), lower(identity_data->>'preferred_username'), lower(identity_data->>'slug'));
    ```
-4. Log in op de site via **Inloggen organisatie** onderaan elke pagina. Daarna staat **Beheer** in het menu.
+6. Opnieuw inloggen (of de pagina vernieuwen): daarna staat **Beheer** in het menu.
 
 Had je `supabase.sql` al eerder uitgevoerd? Voer dan alleen het stuk vanaf "Beheer: alleen Bintje en Jade" uit.
 

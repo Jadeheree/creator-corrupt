@@ -70,8 +70,8 @@ grant select on public.tier_resultaten to anon;
 
 -- ===========================================================
 -- Beheer: alleen Bintje en Jade kunnen inloggen en alles zien.
--- Accounts maak je zelf aan in Supabase > Authentication > Users (zie SETUP.md).
--- Daarna zet je ze in de tabel beheerders.
+-- Iedereen logt in met Twitch (zie SETUP.md). Na de eerste keer inloggen
+-- zet je Bintje en Jade in de tabel beheerders.
 -- ===========================================================
 
 create table public.beheerders (
