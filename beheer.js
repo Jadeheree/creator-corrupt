@@ -129,6 +129,12 @@
       let kanaal = r.kanaal;
       if (/^https?:\/\//i.test(r.kanaal)) { kanaal = el('a', null, r.kanaal.replace(/^https?:\/\/(www\.)?/i, '')); kanaal.href = r.kanaal; kanaal.target = '_blank'; kanaal.rel = 'noopener'; }
       rij('Kanaal', kanaal);
+      const socs = Array.isArray(r.socials) ? r.socials.filter(s => /^https:\/\//i.test(s.url || '')) : [];
+      if (socs.length) {
+        const box = el('span', 'adm-socials');
+        socs.forEach(s => { const a = el('a', null, ({ youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', kick: 'Kick', x: 'X', twitch: 'Twitch' })[s.platform] || 'Link'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; box.append(a); });
+        rij('Socials', box);
+      }
       rij('Microfoon / camera', (r.microfoon ? 'Ja' : 'Nee') + ' / ' + (r.camera ? 'Ja' : 'Nee'));
       rij('Regels', r.voorwaarden_akkoord ? 'Akkoord (versie ' + (r.voorwaarden_versie || '?') + ')' : 'Niet akkoord');
       rij('Spot', spotVan(r) || 'Nog niet gekozen');
@@ -153,9 +159,9 @@
 
   // CSV downloaden (met bescherming tegen formules in Excel)
   $('adm-csv').addEventListener('click', () => {
-    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'microfoon', 'camera', 'voorwaarden_versie'];
+    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'socials', 'microfoon', 'camera', 'voorwaarden_versie'];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const csv = [cols.join(';'), ...rows.map(r => cols.map(c => cell(c === 'spot' ? spotVan(r) : r[c])).join(';'))].join('\r\n');
+    const csv = [cols.join(';'), ...rows.map(r => cols.map(c => cell(c === 'spot' ? spotVan(r) : c === 'socials' ? (r.socials || []).map(s => s.platform + ': ' + s.url).join(' | ') : r[c])).join(';'))].join('\r\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = 'creator-corrupt-aanmeldingen.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);

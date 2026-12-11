@@ -71,6 +71,11 @@ De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen e
 3. Zet in `config.js` bij `eventStart` de eerste dag van het event (bijvoorbeeld `"2027-01-04"`). Dan krijgt elke pagina een datum en opent het boek op vandaag.
 4. Zolang `deelnemers.js` leeg is, is het logboek een voorbeeld met genummerde hoofdjes, alleen bewaard in de browser.
 
+## 1g. Socials, gegevens aanpassen en 60 per pagina (onderdeel 8)
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel8.sql` uit. Dit moet vóór het pushen: de aanmeldpagina stuurt nu socials mee.
+2. Creators kunnen tot 6 socials toevoegen (YouTube, TikTok, Instagram, Kick, X, Twitch of Anders) en hun gegevens later aanpassen met **Gegevens aanpassen**. Status en akkoord op de regels kunnen ze niet zelf veranderen.
+3. In het logboek past nu iedereen (60) op een pagina. Onder het boek staan alle deelnemers om naar een pagina te slepen.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

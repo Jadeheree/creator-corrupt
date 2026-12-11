@@ -12,6 +12,43 @@
   const formZeg = (tekst, fout) => { formMsg.textContent = tekst; formMsg.classList.toggle('error', !!fout); formMsg.hidden = !tekst; };
   const grid = $('spot-grid');
 
+  // Socials: losse vakjes met platform en link, maximaal 6 (zelfde regels als in de database)
+  const PLATFORMS = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['kick', 'Kick'], ['x', 'X'], ['twitch', 'Twitch'], ['anders', 'Anders']];
+  const PLATFORM_NAAM = Object.fromEntries(PLATFORMS);
+  const MAX_SOCIALS = 6;
+  function socialsVak(veld) {
+    const lijst = veld.querySelector('.soc-lijst'), plus = veld.querySelector('.soc-plus');
+    const bij = () => { plus.hidden = lijst.children.length >= MAX_SOCIALS; };
+    function rij(platform, url) {
+      const li = document.createElement('li');
+      li.className = 'soc-rij';
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Platform');
+      PLATFORMS.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+      sel.value = PLATFORM_NAAM[platform] ? platform : 'youtube';
+      const inp = document.createElement('input');
+      inp.type = 'url'; inp.required = true; inp.maxLength = 200; inp.pattern = 'https://\\S+';
+      inp.placeholder = 'https://...'; inp.value = url || '';
+      inp.setAttribute('aria-label', 'Link');
+      inp.title = 'Een volledige link die begint met https://';
+      inp.addEventListener('input', () => inp.classList.remove('invalid'));
+      const weg = document.createElement('button');
+      weg.type = 'button'; weg.className = 'soc-weg'; weg.textContent = '×';
+      weg.setAttribute('aria-label', 'Deze social weghalen');
+      weg.onclick = () => { li.remove(); bij(); };
+      li.append(sel, inp, weg);
+      lijst.appendChild(li);
+      bij();
+      return inp;
+    }
+    plus.addEventListener('click', () => { if (lijst.children.length < MAX_SOCIALS) rij('youtube', '').focus(); });
+    return {
+      zet(waarden) { lijst.replaceChildren(); (Array.isArray(waarden) ? waarden : []).slice(0, MAX_SOCIALS).forEach(s => rij(s.platform, s.url)); bij(); },
+      waarden: () => [...lijst.children].map(li => ({ platform: li.querySelector('select').value, url: li.querySelector('input').value.trim() })).filter(s => s.url)
+    };
+  }
+  const socialsNieuw = socialsVak(form.querySelector('[data-socials]'));
+
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase || !window.supabase.createClient) {
     zeg(cfg.supabaseUrl ? 'De aanmeldmodule kon niet geladen worden. Controleer je internetverbinding en probeer het opnieuw.' : 'Aanmelden is nog niet geopend.', !!cfg.supabaseUrl);
     $('login-twitch').disabled = true;
@@ -71,7 +108,7 @@
     aanmelding = null;
     if (!sessie) return;
     const { data, error } = await db.from('aanmeldingen')
-      .select('naam, minecraft, discord, kanaal, camera, status, voorwaarden_akkoord, voorwaarden_versie, aangemaakt_op')
+      .select('naam, minecraft, discord, email, kanaal, camera, socials, status, voorwaarden_akkoord, voorwaarden_versie, aangemaakt_op')
       .eq('user_id', sessie.user.id).maybeSingle();
     if (error) { zeg('Je aanmelding ophalen lukte niet. Vernieuw de pagina.', true); return; }
     aanmelding = data;
@@ -93,7 +130,10 @@
   function toonGegevens() {
     $('gegevens-slot').hidden = !!sessie;
     form.hidden = !sessie || !!aanmelding;
-    $('gegevens-klaar').hidden = !aanmelding;
+    const bewerken = !!aanmelding && !wijzigForm.hidden;
+    $('gegevens-klaar').hidden = !aanmelding || bewerken;
+    $('gegevens-acties').hidden = !aanmelding || bewerken;
+    if (!aanmelding) wijzigForm.hidden = true;
     if (sessie && !aanmelding && !form.kanaal.value) form.kanaal.value = 'https://www.twitch.tv/' + twitchNaam();
     toonAfspraak();
     if (!aanmelding) return;
@@ -104,11 +144,62 @@
       ...rij('Naam', aanmelding.naam),
       ...rij('Minecraft', aanmelding.minecraft),
       ...rij('Discord', aanmelding.discord),
+      ...rij('E-mail', aanmelding.email || '–'),
       ...rij('Kanaal', aanmelding.kanaal),
+      ...rij('Socials', (aanmelding.socials || []).map(s => (PLATFORM_NAAM[s.platform] || s.platform) + ': ' + s.url).join('\n') || 'Geen'),
       ...rij('Camera', aanmelding.camera ? 'Ja' : 'Nee'),
       ...rij('Regels', regelsTekst(aanmelding))
     );
   }
+
+  // ---------- gegevens aanpassen ----------
+  const wijzigForm = $('wijzig-form');
+  const wijzigMsg = wijzigForm.querySelector('.form-msg');
+  const wijzigZeg = (tekst, fout) => { wijzigMsg.textContent = tekst; wijzigMsg.classList.toggle('error', !!fout); wijzigMsg.hidden = !tekst; };
+  const socialsWijzig = socialsVak(wijzigForm.querySelector('[data-socials]'));
+  $('gegevens-wijzig').addEventListener('click', () => {
+    if (!aanmelding) return;
+    ['naam', 'minecraft', 'discord', 'email', 'kanaal'].forEach(k => { wijzigForm[k].value = aanmelding[k] || ''; wijzigForm[k].classList.remove('invalid'); });
+    wijzigForm.camera.checked = !!aanmelding.camera;
+    socialsWijzig.zet(aanmelding.socials);
+    wijzigZeg('');
+    wijzigForm.hidden = false;
+    toonGegevens();
+    wijzigForm.naam.focus();
+  });
+  $('wijzig-annuleer').addEventListener('click', () => { wijzigForm.hidden = true; toonGegevens(); $('gegevens-wijzig').focus(); });
+  wijzigForm.addEventListener('input', e => e.target.classList.remove('invalid'));
+  wijzigForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const velden = [...wijzigForm.querySelectorAll('input[type=text], input[type=email], input[type=url]')];
+    velden.forEach(f => f.classList.toggle('invalid', !f.checkValidity()));
+    const fout = velden.find(f => !f.checkValidity());
+    if (fout) { wijzigZeg('Vul alle verplichte velden goed in.', true); fout.focus(); return; }
+    const knop = wijzigForm.querySelector('button[type=submit]'); knop.disabled = true;
+    wijzigZeg('Opslaan…');
+    const { error } = await db.rpc('wijzig_aanmelding', {
+      p_naam: wijzigForm.naam.value.trim(),
+      p_minecraft: wijzigForm.minecraft.value.trim(),
+      p_discord: wijzigForm.discord.value.trim(),
+      p_email: wijzigForm.email.value.trim(),
+      p_kanaal: wijzigForm.kanaal.value.trim(),
+      p_camera: wijzigForm.camera.checked,
+      p_socials: socialsWijzig.waarden()
+    });
+    knop.disabled = false;
+    if (error) {
+      const m = (error.message || '') + ' ' + (error.details || '');
+      if (error.code === '23505' && /minecraft/i.test(m)) wijzigZeg('Met deze Minecraft-naam is al iemand aangemeld.', true);
+      else if (error.code === '23505' && /email/i.test(m)) wijzigZeg('Met dit e-mailadres is al iemand aangemeld.', true);
+      else if (/socials/i.test(m)) wijzigZeg('Controleer je socials: elke link moet beginnen met https://.', true);
+      else wijzigZeg('Opslaan lukte niet. Probeer het later opnieuw.', true);
+      return;
+    }
+    await laadAanmelding();
+    wijzigForm.hidden = true;
+    toonGegevens();
+    zeg('Je gegevens zijn aangepast.');
+  });
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -133,6 +224,7 @@
       kanaal: form.kanaal.value.trim(),
       microfoon: form.microfoon.checked,
       camera: form.camera.checked,
+      socials: socialsNieuw.waarden(),
       voorwaarden_akkoord: form.regels.checked,
       voorwaarden_versie: cfg.voorwaardenVersie || ''
     });

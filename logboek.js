@@ -6,7 +6,7 @@
   const boek = document.getElementById('lb-boek');
   if (!boek) return;
 
-  const DAGEN = 21, PER_PAGINA = 12, MAX_TEKST = 500;
+  const DAGEN = 21, PER_PAGINA = 60, MAX_TEKST = 500;
   const cfg = window.CC_CONFIG || {};
   const $ = id => document.getElementById(id);
   const msg = $('lb-msg');
@@ -77,10 +77,15 @@
   let pagina = vandaag();            // dag op de linker (of enige) pagina
   const eerste = dag => breed.matches ? dag - ((dag - 1) % 2) : dag;
 
-  function teken() {
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)');
+  function teken(richting) {
     pagina = eerste(pagina);
     const dagen = breed.matches ? [pagina, pagina + 1].filter(d => d <= DAGEN) : [pagina];
-    $('lb-spread').replaceChildren(...dagen.map(paginaVan));
+    const spread = $('lb-spread');
+    spread.replaceChildren(...dagen.map(paginaVan));
+    // omslaan van de bladzijde, zoals in een boek
+    spread.classList.remove('lb-om-v', 'lb-om-t');
+    if (richting && !rustig.matches) { void spread.offsetWidth; spread.classList.add(richting > 0 ? 'lb-om-v' : 'lb-om-t'); }
     $('lb-vorige').disabled = pagina <= 1;
     $('lb-volgende').disabled = pagina + dagen.length > DAGEN;
     $('lb-dagkeuze').value = String(pagina);
@@ -95,6 +100,8 @@
     kop.className = 'lb-kop';
     const titel = document.createElement('h3'); titel.textContent = 'Dag ' + dag;
     kop.appendChild(titel);
+    const nr = document.createElement('span'); nr.className = 'lb-paginanr'; nr.textContent = `Pagina ${dag} van ${DAGEN}`;
+    kop.appendChild(nr);
     const datum = datumVan(dag);
     if (datum) { const d = document.createElement('span'); d.className = 'lb-datum'; d.textContent = datum; kop.appendChild(d); }
     if (start && dag === vandaag()) { const v = document.createElement('span'); v.className = 'lb-vandaag'; v.textContent = 'Vandaag'; kop.appendChild(v); }
@@ -116,13 +123,63 @@
     if (plus.disabled) plus.textContent = 'Pagina vol (' + PER_PAGINA + ' verdachten)';
     plus.onclick = () => kiezer(dag);
 
-    const voet = document.createElement('footer');
-    voet.className = 'lb-voet';
-    voet.textContent = `Pagina ${dag} van ${DAGEN}`;
 
-    blad.append(kop, leeg, lijst, plus, voet);
+    blad.append(kop, leeg, lijst, plus);
+
+    // Hoofdjes uit de lijst onder het boek hierheen slepen, of na het kiezen van een hoofdje op de pagina tikken
+    blad.dataset.dag = dag;
+    blad.addEventListener('dragover', e => { if (sleep) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; blad.classList.add('lb-drop'); } });
+    blad.addEventListener('dragleave', e => { if (!blad.contains(e.relatedTarget)) blad.classList.remove('lb-drop'); });
+    blad.addEventListener('drop', e => {
+      e.preventDefault(); blad.classList.remove('lb-drop');
+      const p = perSleutel[e.dataTransfer.getData('text/plain')] || sleep;
+      sleep = null;
+      if (p) voegToe(dag, p);
+    });
+    blad.addEventListener('click', e => {
+      if (!gekozen || e.target.closest('button, textarea, select, input')) return;
+      const p = gekozen; kiesUit(); voegToe(dag, p);
+    });
+    if (gekozen) blad.classList.add('lb-doel');
     return blad;
   }
+
+  // ---------- deelnemers onder het boek ----------
+  let sleep = null, gekozen = null;
+  function kiesUit() {
+    gekozen = null;
+    document.querySelectorAll('.lb-pool-knop[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('.lb-pagina').forEach(b => b.classList.remove('lb-doel'));
+    $('lb-pool-uitleg').textContent = 'Sleep een hoofdje naar een pagina. Op je telefoon tik je op een hoofdje om het op de open pagina te zetten.';
+  }
+  function vulPool() {
+    const q = $('lb-pool-zoek').value.trim().toLowerCase();
+    const lijst = mensen.filter(p => !q || p.naam.toLowerCase().includes(q) || (p.minecraft || '').toLowerCase().includes(q));
+    $('lb-pool').replaceChildren(...lijst.map(p => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lb-pool-knop'; b.draggable = true;
+      b.setAttribute('aria-pressed', 'false');
+      b.title = p.naam;
+      const n = document.createElement('span'); n.className = 'lb-pool-naam'; n.textContent = p.naam;
+      b.append(hoofdje(p), n);
+      b.addEventListener('dragstart', e => { sleep = p; kiesUit(); e.dataTransfer.setData('text/plain', p.key); e.dataTransfer.effectAllowed = 'copy'; b.classList.add('lb-sleept'); });
+      b.addEventListener('dragend', () => { sleep = null; b.classList.remove('lb-sleept'); document.querySelectorAll('.lb-drop').forEach(x => x.classList.remove('lb-drop')); });
+      b.addEventListener('click', () => {
+        // één pagina in beeld (telefoon): meteen erop zetten; twee pagina's: kies daarna de pagina
+        if (!breed.matches) { voegToe(pagina, p); return; }
+        if (gekozen === p) { kiesUit(); return; }
+        kiesUit();
+        gekozen = p; b.setAttribute('aria-pressed', 'true');
+        document.querySelectorAll('.lb-pagina').forEach(x => x.classList.add('lb-doel'));
+        $('lb-pool-uitleg').textContent = `${p.naam} gekozen. Klik nu op de pagina waar je ${p.naam} wilt zetten.`;
+      });
+      li.appendChild(b);
+      return li;
+    }));
+  }
+  $('lb-pool-zoek').addEventListener('input', vulPool);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && gekozen) kiesUit(); });
 
   function itemVan(dag, it) {
     const p = perSleutel[it.deelnemer];
@@ -207,7 +264,8 @@
 
   async function voegToe(dag, p) {
     const items = notities[dag] = notities[dag] || [];
-    if (items.length >= PER_PAGINA || items.some(x => x.deelnemer === p.key)) return;
+    if (items.some(x => x.deelnemer === p.key)) { zeg(`${p.naam} staat al op dag ${dag}.`); return; }
+    if (items.length >= PER_PAGINA) { zeg(`Dag ${dag} is vol.`, true); return; }
     const it = { deelnemer: p.key, notitie: '' };
     items.push(it);
     dialoog.close();
@@ -225,8 +283,12 @@
   // Bladeren
   const dagkeuze = $('lb-dagkeuze');
   for (let d = 1; d <= DAGEN; d++) { const o = document.createElement('option'); o.value = String(d); o.textContent = 'Dag ' + d; dagkeuze.appendChild(o); }
-  dagkeuze.addEventListener('change', () => { pagina = +dagkeuze.value; teken(); });
-  const blader = stap => { pagina = Math.min(Math.max(pagina + stap * (breed.matches ? 2 : 1), 1), DAGEN); teken(); };
+  dagkeuze.addEventListener('change', () => { const oud = eerste(pagina); pagina = +dagkeuze.value; teken(Math.sign(eerste(pagina) - oud)); });
+  const blader = stap => {
+    const oud = eerste(pagina);
+    pagina = Math.min(Math.max(oud + stap * (breed.matches ? 2 : 1), 1), DAGEN);
+    if (eerste(pagina) !== oud) teken(stap);
+  };
   $('lb-vorige').addEventListener('click', () => blader(-1));
   $('lb-volgende').addEventListener('click', () => blader(1));
   document.addEventListener('keydown', e => {
@@ -234,7 +296,7 @@
     if (e.key === 'ArrowLeft') blader(-1);
     if (e.key === 'ArrowRight') blader(1);
   });
-  breed.addEventListener('change', teken);
+  breed.addEventListener('change', () => teken());
 
   // ---------- starten ----------
   async function openBoek() {
@@ -242,6 +304,7 @@
     $('lb-login').hidden = true;
     boek.hidden = false;
     teken();
+    vulPool();
   }
 
   if (demo) { openBoek(); return; }

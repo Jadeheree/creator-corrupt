@@ -779,3 +779,87 @@ footer.foot{padding-bottom:84px}
 .lb-kies-knop .lb-hoofd img,.lb-kies-knop .lb-hoofd canvas{width:30px;height:30px}
 .lb-kies-knop span:last-child{overflow-wrap:anywhere}
 @media(max-width:560px){.lb-pagina{padding:20px 16px 14px;min-height:460px}.lb-spread{padding:8px}}
+
+/* Aanmelden: socials-vakjes en gegevens aanpassen */
+.aan-socials{border:1px solid var(--line);padding:12px 14px 14px;margin:0;display:grid;gap:8px}
+.aan-socials legend{padding:0 6px;font-weight:600;color:var(--ink)}
+.aan-socials legend small{font-weight:400;color:var(--muted)}
+.soc-lijst{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.soc-lijst:empty{display:none}
+.soc-rij{display:grid;grid-template-columns:130px 1fr 40px;gap:8px}
+.soc-rij select,.soc-rij input{font:inherit;color:var(--ink);background:rgba(7,5,11,.7);border:1px solid var(--line-2);padding:10px 12px;min-width:0}
+.soc-rij input:focus,.soc-rij select:focus{outline:none;border-color:var(--purple-500);box-shadow:0 0 0 3px rgba(139,77,255,.25)}
+.soc-rij input.invalid{border-color:#ff7a8f;outline:2px solid #ff7a8f}
+.soc-weg{font:700 1.2rem/1 var(--body);color:var(--muted);background:none;border:1px solid var(--line-2);cursor:pointer}
+.soc-weg:hover{color:#ff7a8f;border-color:#ff7a8f}
+.aan-socials .soc-plus{justify-self:start;padding:8px 14px}
+.aan-summary dd{white-space:pre-line;overflow-wrap:anywhere}
+.aan-wijzig-knop{margin-top:14px}
+.aan-wijzig{margin-top:4px}
+.aan-wijzig h4{font-size:1.05rem;text-transform:uppercase}
+.aan-wijzig-knoppen{justify-content:flex-start}
+@media(max-width:560px){.soc-rij{grid-template-columns:1fr 40px}.soc-rij select{grid-column:1/3}}
+.adm-socials{display:flex;flex-wrap:wrap;gap:4px 10px}
+
+/* Logboek: deelnemers onder het boek, om te slepen */
+.lb-items{max-height:640px;overflow:auto;padding-right:4px}
+.lb-pagina.lb-drop{outline:4px dashed #6b3fa0;outline-offset:-8px;background-color:#efe0bd}
+.lb-pagina.lb-doel{cursor:copy}
+.lb-pagina.lb-doel:hover{outline:3px dashed #6b3fa0;outline-offset:-8px}
+.lb-pool{margin-top:22px;padding:16px;background:var(--panel);border:1px solid var(--line)}
+.lb-pool-kop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}
+.lb-pool-kop h3{font-size:1.1rem;text-transform:uppercase}
+.lb-pool-kop p{margin:0;color:var(--muted);font-size:.9rem}
+.lb-pool input[type=search]{width:100%;max-width:340px;margin-bottom:12px;font:inherit;color:var(--text);background:rgba(10,6,16,.7);border:1px solid var(--line-2);padding:8px 10px}
+.lb-pool-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.lb-pool-knop{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font:600 .72rem var(--body);color:var(--ink);
+  background:rgba(139,77,255,.1);border:1px solid var(--line-2);cursor:grab;touch-action:manipulation}
+.lb-pool-knop:hover{background:rgba(139,77,255,.25);border-color:var(--purple-500)}
+.lb-pool-knop[aria-pressed=true]{background:rgba(217,160,58,.25);border-color:var(--gold);box-shadow:0 0 12px rgba(217,160,58,.35)}
+.lb-pool-knop.lb-sleept{opacity:.45;cursor:grabbing}
+.lb-pool-naam{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-pool-knop .lb-hoofd{width:40px;height:40px}
+.lb-pool-knop .lb-hoofd img,.lb-pool-knop .lb-hoofd canvas{width:36px;height:36px}
+
+/* Logboek, Minecraft-boek: pixelfont, getrapte hoeken, pixelpijlen, veer en inktpot */
+.lb-tafel{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:10px}
+.lb-boekblok{position:relative;flex:1;max-width:1000px}
+.lb-boek{--papier:#f2e4c0;--papier-2:#d9c393;--papier-3:#b89d68;--inkt:#2e2013;--inkt-2:#5e4a30;--leer:#6b4423;font-family:'Pixelify Sans',var(--mono)}
+.lb-spread{padding:12px 12px 46px;background:var(--leer);border:0;perspective:1600px;
+  box-shadow:0 0 0 4px #2b1a0e,inset 0 0 0 4px #8a5a30,inset 0 0 0 8px #4a2c14,0 18px 40px rgba(0,0,0,.6);
+  clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px))}
+.lb-pagina{border:0;background-color:var(--papier);
+  background-image:linear-gradient(var(--papier-2) 0 0),linear-gradient(var(--papier-2) 0 0);
+  background-size:100% 4px,4px 100%;background-position:0 100%,100% 0;background-repeat:no-repeat;
+  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+@media(min-width:900px){.lb-spread{gap:4px}
+  .lb-pagina:first-child{box-shadow:inset -14px 0 14px -10px rgba(70,45,20,.4)}
+  .lb-pagina:nth-child(2){box-shadow:inset 14px 0 14px -10px rgba(70,45,20,.4)}}
+.lb-kop{border-bottom:4px solid var(--papier-2)}
+.lb-kop h3{font:700 1.6rem 'Pixelify Sans',var(--mono);color:var(--inkt)}
+.lb-paginanr{margin-left:auto;order:9;font:600 .85rem 'Pixelify Sans',var(--mono);color:var(--inkt-2)}
+.lb-datum,.lb-vandaag,.lb-naam,.lb-status,.lb-plus,.lb-notitie,.lb-leeg{font-family:'Pixelify Sans',var(--mono)}
+.lb-naam{font-size:1.05rem}
+.lb-notitie{font-size:1rem;background:rgba(255,250,230,.45);border:2px solid var(--papier-3);border-radius:0}
+.lb-plus{border-width:3px;box-shadow:inset -3px -3px 0 var(--papier-3),inset 3px 3px 0 #fbf3dc}
+.lb-hoofd{border-width:3px;box-shadow:2px 2px 0 rgba(46,32,19,.35)}
+/* bladerpijlen onderin, zoals in een Minecraft-boek */
+.lb-pijl{position:absolute;bottom:10px;width:auto;height:auto;padding:4px 6px;background:none;border:0;box-shadow:none;cursor:pointer;color:#e8d3a4}
+.lb-pijl svg{display:block;width:54px;height:33px;fill:currentColor;filter:drop-shadow(2px 0 0 #2b1a0e) drop-shadow(-2px 0 0 #2b1a0e) drop-shadow(0 2px 0 #2b1a0e) drop-shadow(0 -2px 0 #2b1a0e)}
+.lb-pijl:hover:not(:disabled),.lb-pijl:focus-visible{color:#fff3c9;background:none}
+.lb-pijl:hover:not(:disabled) svg{transform:scale(1.08)}
+.lb-pijl:focus-visible{outline:3px solid #b48bff;outline-offset:2px}
+.lb-pijl:disabled{opacity:0;pointer-events:none}
+.lb-pijl-l{left:18px}.lb-pijl-r{right:18px}
+.lb-nav{margin-top:12px}
+/* bladzijde omslaan */
+.lb-om-v .lb-pagina{animation:lb-om-v .32s ease-out both;transform-origin:left center}
+.lb-om-t .lb-pagina{animation:lb-om-t .32s ease-out both;transform-origin:right center}
+.lb-om-v .lb-pagina:nth-child(2){animation-delay:.06s}.lb-om-t .lb-pagina:first-child{animation-delay:.06s}
+@keyframes lb-om-v{from{transform:rotateY(-70deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes lb-om-t{from{transform:rotateY(70deg);opacity:.2}to{transform:none;opacity:1}}
+/* veer en inktpot naast het boek (alleen versiering) */
+.lb-quill{position:relative;flex:none;width:110px;height:250px;pointer-events:none}
+.lb-veer{position:absolute;left:28px;bottom:34px;width:54px;height:168px;transform:rotate(18deg);transform-origin:bottom center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
+.lb-inkt{position:absolute;left:8px;bottom:0;width:60px;height:66px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
+@media(max-width:899px){.lb-quill{display:none}}

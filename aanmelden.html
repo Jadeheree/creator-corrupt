@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-11">
+<link rel="stylesheet" href="style.css?v=20261211-13">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -97,6 +97,12 @@
           <span>Link naar je kanaal <small>Twitch, YouTube of TikTok</small></span>
           <input type="url" name="kanaal" placeholder="https://www.twitch.tv/..." required maxlength="200">
         </label>
+
+        <fieldset class="aan-socials" data-socials>
+          <legend>Andere socials <small>(niet verplicht, maximaal 6)</small></legend>
+          <ul class="soc-lijst"></ul>
+          <button type="button" class="btn btn-ghost soc-plus">+ Social toevoegen</button>
+        </fieldset>
 
         <section class="aan-regels-wrap" aria-labelledby="regels-t">
           <div class="aan-regels-head">
@@ -192,6 +198,32 @@
       </form>
 
       <dl class="aan-summary" id="gegevens-klaar" hidden></dl>
+
+      <div class="aan-wijzig-knop" id="gegevens-acties" hidden>
+        <button class="btn btn-ghost" type="button" id="gegevens-wijzig">Gegevens aanpassen</button>
+      </div>
+
+      <form class="form aan-wijzig" id="wijzig-form" novalidate hidden>
+        <h4>Gegevens aanpassen</h4>
+        <label class="field"><span>Naam</span><input type="text" name="naam" autocomplete="name" required maxlength="80"></label>
+        <label class="field"><span>Minecraft Java-naam</span><input type="text" name="minecraft" autocomplete="off" required pattern="[A-Za-z0-9_]{3,16}" title="3 tot 16 tekens: letters, cijfers en _"></label>
+        <label class="field"><span>Discord-naam</span><input type="text" name="discord" autocomplete="off" required maxlength="40"></label>
+        <label class="field"><span>E-mailadres</span><input type="email" name="email" autocomplete="email" required maxlength="120"></label>
+        <label class="field"><span>Link naar je kanaal <small>Twitch, YouTube of TikTok</small></span><input type="url" name="kanaal" required maxlength="200"></label>
+        <fieldset class="aan-socials" data-socials>
+          <legend>Andere socials <small>(niet verplicht, maximaal 6)</small></legend>
+          <ul class="soc-lijst"></ul>
+          <button type="button" class="btn btn-ghost soc-plus">+ Social toevoegen</button>
+        </fieldset>
+        <fieldset class="checks">
+          <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
+        </fieldset>
+        <p class="form-msg" role="status" hidden></p>
+        <div class="aan-dialog-knoppen aan-wijzig-knoppen">
+          <button class="btn btn-ghost" type="button" id="wijzig-annuleer">Annuleren</button>
+          <button class="btn" type="submit">Opslaan</button>
+        </div>
+      </form>
 
       <!-- Introductiecall: alleen na acceptatie -->
       <div class="aan-afspraak" id="afspraak" hidden>
@@ -307,6 +339,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="deelnemers.js?v=20261211-9"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="aanmelden.js?v=20261211-8"></script>
+<script src="aanmelden.js?v=20261211-9"></script>
 </body>
 </html>
