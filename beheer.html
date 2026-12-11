@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-10">
+<link rel="stylesheet" href="style.css?v=20261211-11">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -22,7 +22,7 @@
       <a href="index.html">Home</a>
       <a href="hoe-werkt-het.html">Hoe werkt het?</a>
       <a href="deelnemers.html">Deelnemers</a>
-      <a href="tierlist.html">Tierlist</a>
+      <a href="logboek.html">Logboek</a>
       <a href="regels.html">Regels</a>
       <a href="beheer.html" aria-current="page">Beheer</a>
       <a href="aanmelden.html" class="nav-cta">Aanmelden</a>
@@ -62,7 +62,6 @@
         <button type="button" role="tab" data-tab="opmerkingen" aria-selected="false">Opmerkingen <span class="adm-badge" id="tab-opm-nieuw" hidden></span></button>
         <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
         <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
-        <button type="button" role="tab" data-tab="tierlist" aria-selected="false">Tierlist</button>
         <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
       </nav>
 
@@ -74,8 +73,6 @@
           <li><strong id="st-calls">–</strong><span>Calls ingepland</span></li>
           <li><strong id="st-opm">–</strong><span>Nieuwe opmerkingen</span></li>
           <li><strong id="st-spots">–</strong><span>Spots bezet</span></li>
-          <li><strong id="st-stemmers">–</strong><span>Tierlist-stemmers</span></li>
-          <li><strong id="st-stemmen">–</strong><span>Losse tier-stemmen</span></li>
         </ul>
         <p class="adm-note">Laatste aanmelding: <span id="st-laatste">–</span></p>
       </section>
@@ -135,16 +132,6 @@
         <p class="adm-note">Spotnamen aanpassen: Supabase > Table Editor > spots, kolom naam.</p>
       </section>
 
-      <section class="adm-panel" data-panel="tierlist" hidden>
-        <p class="adm-note">Gemiddelde per deelnemer uit alle ingestuurde tierlists. 1 = Zeker corrupt, 5 = Zeker creator.</p>
-        <div class="adm-table-wrap">
-          <table class="adm-table">
-            <thead><tr><th>Deelnemer</th><th>Gemiddelde</th><th>Tier</th><th>Stemmen</th></tr></thead>
-            <tbody id="adm-tier"></tbody>
-          </table>
-        </div>
-      </section>
-
       <section class="adm-panel" data-panel="overlays" hidden>
         <p>Alle stream-overlays (intro, outro, 1 cam, 2 cams en game) met links voor OBS.</p>
         <a class="btn" href="overlay/index.html?pakket=organisatie" target="_blank" rel="noopener">Open overlays</a>
@@ -163,9 +150,9 @@
 </footer>
 
 <script src="deelnemers.js?v=20261211-9"></script>
-<script src="config.js?v=20261211-3"></script>
+<script src="config.js?v=20261211-5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261211-8"></script>
+<script src="beheer.js?v=20261211-9"></script>
 </body>
 </html>

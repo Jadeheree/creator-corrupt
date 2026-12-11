@@ -201,7 +201,7 @@
       'Om de drie dagen wordt er gestemd.',
       "Chat typt 'sus'. Chat weet het ook niet.",
       'Corrupted? Ik? Ik heb gewoon slechte wifi.',
-      'Maak je eigen tierlist op de website!'
+      'Hou je eigen logboek bij op de website!'
     ];
     let i = 0;
     ticker.textContent = lines[0];

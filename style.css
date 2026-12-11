@@ -716,3 +716,66 @@ footer.foot{padding-bottom:84px}
 @media(max-width:560px){.adm-kaarten{grid-template-columns:1fr}.adm-kaart-info{grid-template-columns:1fr}}
 .adm-tools .check{margin:0;white-space:nowrap}
 .foot-cc{margin-top:12px}
+
+/* Profielfoto's van Twitch rond */
+.nav .nav-login img,.aan-who img{border-radius:50%;object-fit:cover}
+
+/* Logboek: een opengeslagen Minecraft-boek, één pagina per dag */
+.lb-login{max-width:620px;padding:24px;border:1px solid var(--line);background:var(--panel)}
+.lb-login p{color:var(--muted);margin:0 0 14px}
+.lb-boek{--papier:#f3e7c9;--papier-2:#e6d4a8;--inkt:#3b2a1a;--inkt-2:#6b5236;--leer:#5b3a22;
+  max-width:1060px;margin:0 auto}
+.lb-spread{display:grid;grid-template-columns:1fr;gap:0;padding:14px;background:var(--leer);
+  border:4px solid #2b1a0e;box-shadow:inset 0 0 0 3px #7a5132,0 14px 40px rgba(0,0,0,.55);image-rendering:pixelated}
+@media(min-width:900px){.lb-spread{grid-template-columns:1fr 1fr}
+  .lb-pagina:first-child{box-shadow:inset -18px 0 22px -14px rgba(60,40,20,.45)}
+  .lb-pagina:nth-child(2){box-shadow:inset 18px 0 22px -14px rgba(60,40,20,.45)}}
+.lb-pagina{position:relative;display:flex;flex-direction:column;gap:12px;min-height:560px;padding:26px 26px 18px;
+  background:var(--papier);color:var(--inkt);border:2px solid var(--papier-2);
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(107,82,54,.12) 31px 32px)}
+.lb-kop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;border-bottom:2px solid var(--papier-2);padding-bottom:8px}
+.lb-kop h3{font:800 1.5rem var(--mono);color:var(--inkt);text-transform:none;letter-spacing:0}
+.lb-datum{font:600 .9rem var(--mono);color:var(--inkt-2);text-transform:capitalize}
+.lb-vandaag{margin-left:auto;font:700 .75rem var(--mono);text-transform:uppercase;color:#f3e7c9;background:#6b3fa0;padding:2px 8px}
+.lb-leeg{margin:0;color:var(--inkt-2);font-style:italic}
+.lb-items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lb-item{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}
+.lb-hoofd{position:relative;display:grid;place-items:center;width:44px;height:44px;background:#2b1a0e;border:2px solid #2b1a0e;
+  font:800 1.1rem var(--mono);color:var(--papier)}
+.lb-hoofd img,.lb-hoofd canvas{width:40px;height:40px;image-rendering:pixelated}
+.lb-hoofd[data-nr]::after{content:attr(data-nr);position:absolute;right:-6px;bottom:-6px;min-width:18px;padding:0 3px;
+  font:700 .7rem/18px var(--mono);text-align:center;color:var(--papier);background:#6b3fa0;border:1px solid #2b1a0e}
+.lb-rechts{min-width:0}
+.lb-regel{display:flex;align-items:center;gap:8px}
+.lb-naam{font:700 1rem var(--mono);color:var(--inkt);overflow-wrap:anywhere}
+.lb-status{margin-left:auto;font:600 .72rem var(--mono);color:#4f7a3a}
+.lb-status.fout{color:#a3302c}
+.lb-weg{flex:none;width:26px;height:26px;font:700 1.1rem/1 var(--mono);color:var(--inkt-2);background:none;border:1px solid transparent;cursor:pointer}
+.lb-weg:hover{color:#a3302c;border-color:#a3302c}
+.lb-status:empty+.lb-weg{margin-left:auto}
+.lb-notitie{width:100%;margin-top:4px;min-height:52px;resize:vertical;font:500 .95rem/1.5 var(--mono);color:var(--inkt);
+  background:rgba(255,255,255,.35);border:1px dashed var(--inkt-2);padding:6px 8px}
+.lb-notitie::placeholder{color:#8f7a5c}
+.lb-notitie:focus{outline:2px solid #6b3fa0;outline-offset:0;background:rgba(255,255,255,.6)}
+.lb-plus{align-self:flex-start;font:700 .95rem var(--mono);color:var(--inkt);background:var(--papier-2);border:2px solid var(--inkt-2);padding:8px 12px;cursor:pointer}
+.lb-plus:hover:not(:disabled){background:#d9c08c}
+.lb-plus:disabled{opacity:.6;cursor:default}
+.lb-voet{margin-top:auto;padding-top:10px;text-align:center;font:600 .8rem var(--mono);color:var(--inkt-2)}
+.lb-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.lb-pijl{width:52px;height:40px;font-size:1.1rem;color:var(--papier,#f3e7c9);background:#5b3a22;border:3px solid #2b1a0e;cursor:pointer;
+  box-shadow:inset -3px -3px 0 #3d2614,inset 3px 3px 0 #8a5d38}
+.lb-pijl:hover:not(:disabled){background:#6e4729}
+.lb-pijl:disabled{opacity:.35;cursor:default}
+.lb-ga{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
+.lb-ga select{font:inherit;color:var(--text);background:rgba(10,6,16,.7);border:1px solid var(--line-2);padding:6px 8px}
+.lb-kies{max-width:640px}
+.lb-kies input[type=search]{width:100%;margin:6px 0 12px;font:inherit;color:var(--text);background:rgba(10,6,16,.7);border:1px solid var(--line-2);padding:8px 10px}
+.lb-kies-grid{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:50vh;overflow:auto}
+.lb-kies-knop{width:100%;display:flex;align-items:center;gap:8px;padding:6px 8px;font:600 .85rem var(--body);color:var(--ink);text-align:left;
+  background:rgba(139,77,255,.12);border:1px solid var(--line-2);cursor:pointer}
+.lb-kies-knop:hover:not(:disabled){background:rgba(139,77,255,.3);border-color:var(--purple-500)}
+.lb-kies-knop:disabled{opacity:.4;cursor:default}
+.lb-kies-knop .lb-hoofd{width:34px;height:34px;flex:none}
+.lb-kies-knop .lb-hoofd img,.lb-kies-knop .lb-hoofd canvas{width:30px;height:30px}
+.lb-kies-knop span:last-child{overflow-wrap:anywhere}
+@media(max-width:560px){.lb-pagina{padding:20px 16px 14px;min-height:460px}.lb-spread{padding:8px}}

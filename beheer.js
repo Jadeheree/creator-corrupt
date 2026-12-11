@@ -41,7 +41,7 @@
     }
     loginForm.hidden = true; app.hidden = false; say('');
     $('adm-name').textContent = me.naam + ' (Twitch: ' + twitchNaam(session.user) + ')';
-    $('adm-intro').textContent = 'Hier zien jullie alles: aanmeldingen, tierlist-stemmen en de stream-overlays.';
+    $('adm-intro').textContent = 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots en de stream-overlays.';
     await Promise.all([loadAanmeldingen(), loadTier()]);
     await loadSpots();
     await loadTijden();
@@ -249,6 +249,7 @@
 
   // Tierlist
   async function loadTier() {
+    if (!$('adm-tier')) return;   // de tierlist is vervangen door het logboek
     const [{ data: res }, { data: stemmen }] = await Promise.all([
       db.from('tier_resultaten').select('*').order('gemiddelde', { ascending: true }),
       db.from('tier_stemmen').select('stemmer')

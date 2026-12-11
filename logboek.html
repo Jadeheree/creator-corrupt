@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logboek - Creator Corrupt</title>
+<meta name="description" content="Hou je eigen logboek bij: wie is er volgens jou corrupt, en waarom? Elke pagina is één dag van Creator Corrupt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261211-11">
+</head>
+<body>
+<canvas id="cave" aria-hidden="true"></canvas>
+<canvas id="sparks" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap bar">
+    <a href="index.html" class="brand"><img class="brand-icon" src="img/icon.png" alt="" width="34" height="34">Creator <b>Corrupt</b></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" class="nav">
+      <a href="index.html">Home</a>
+      <a href="hoe-werkt-het.html">Hoe werkt het?</a>
+      <a href="deelnemers.html">Deelnemers</a>
+      <a href="logboek.html" aria-current="page">Logboek</a>
+      <a href="regels.html">Regels</a>
+      <a href="aanmelden.html" class="nav-cta">Aanmelden</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">Logboek</p>
+      <h2>Wie is corrupt?</h2>
+      <p>Hou elke dag bij wie jij verdenkt en waarom. Elke pagina is één dag van het event. Zet er de hoofdjes van je verdachten in en schrijf erbij wat je zag. Je logboek is privé: alleen jij kunt het lezen.</p>
+    </header>
+
+    <p class="cast-note" id="lb-demo" hidden>Voorbeeld: de deelnemers worden binnenkort bekendgemaakt. Tot dan probeer je het logboek met genummerde hoofdjes, en wordt alles alleen in deze browser bewaard.</p>
+
+    <div class="lb-login" id="lb-login" hidden>
+      <p>Log in met Twitch om je logboek bij te houden. Je logboek wordt bewaard bij je account, dus je ziet het op elk apparaat terug.</p>
+      <button class="btn btn-twitch" type="button" id="lb-twitch">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+        Inloggen met Twitch
+      </button>
+    </div>
+
+    <div class="lb-boek" id="lb-boek" hidden>
+      <div class="lb-spread" id="lb-spread" aria-live="polite"></div>
+      <div class="lb-nav">
+        <button class="lb-pijl" type="button" id="lb-vorige" aria-label="Vorige pagina"><span aria-hidden="true">&#9664;</span></button>
+        <label class="lb-ga">Ga naar dag
+          <select id="lb-dagkeuze" aria-label="Ga naar dag"></select>
+        </label>
+        <button class="lb-pijl" type="button" id="lb-volgende" aria-label="Volgende pagina"><span aria-hidden="true">&#9654;</span></button>
+      </div>
+    </div>
+
+    <p class="form-msg" id="lb-msg" role="status" hidden></p>
+  </div>
+
+  <dialog class="aan-dialog lb-kies" id="lb-kies" aria-labelledby="lb-kies-t">
+    <form method="dialog">
+      <h3 id="lb-kies-t">Verdachte toevoegen aan <span id="lb-kies-dag"></span></h3>
+      <input type="search" id="lb-zoek" placeholder="Zoek een deelnemer" aria-label="Zoek een deelnemer">
+      <ul class="lb-kies-grid" id="lb-kies-grid"></ul>
+      <div class="aan-dialog-knoppen"><button class="btn btn-ghost" value="sluit">Sluiten</button></div>
+    </form>
+  </dialog>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="index.html" class="brand"><img class="brand-icon" src="img/icon.png" alt="" width="34" height="34">Creator <b>Corrupt</b></a>
+        <p>Een Minecraft-event van drie weken voor Nederlands- en Vlaamstalige creators.</p>
+        <div class="socials foot-cc" id="cc-socials" aria-label="Creator Corrupt op social media" hidden></div>
+      </div>
+      <div class="foot-person">
+        <h4>bintje__</h4>
+        <span>Maker van het concept &middot; Organisatie</span>
+        <div class="socials">
+          <a href="https://www.twitch.tv/bintje__" target="_blank" rel="noopener">Twitch</a>
+          <a href="https://www.tiktok.com/@bintje__" target="_blank" rel="noopener">TikTok</a>
+        </div>
+      </div>
+      <div class="foot-person">
+        <h4>Jadeheree</h4>
+        <span>Organisatie</span>
+        <div class="socials">
+          <a href="https://www.twitch.tv/jadeheree" target="_blank" rel="noopener">Twitch</a>
+          <a href="https://www.tiktok.com/@jadedhere" target="_blank" rel="noopener">TikTok</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-inner">
+      <span>&copy; <span id="year">2026</span> Creator Corrupt</span>
+      <span>Niet verbonden aan Mojang of Microsoft.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="deelnemers.js?v=20261211-9"></script>
+<script src="config.js?v=20261211-5"></script>
+<script src="script.js?v=20261211-10"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="logboek.js?v=20261211-1"></script>
+</body>
+</html>

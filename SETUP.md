@@ -65,6 +65,12 @@ De aanmeldpagina werkt in drie stappen: inloggen met Twitch, gegevens invullen e
 2. Creators sturen onder de spots een opmerking. Op de beheerpagina staan ze onder **Opmerkingen**, met van wie ze komen.
 3. Beheerders die inloggen op de aanmeldpagina gaan meteen naar beheer. Via **Naar aanmelding** zien ze de pagina zoals creators.
 
+## 1f. Logboek (onderdeel 7, in plaats van de tierlist)
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel7.sql` uit.
+2. Op `logboek.html` loggen kijkers in met Twitch en houden ze per dag (21 pagina's) bij wie ze verdenken en waarom. Een logboek is privé.
+3. Zet in `config.js` bij `eventStart` de eerste dag van het event (bijvoorbeeld `"2027-01-04"`). Dan krijgt elke pagina een datum en opent het boek op vandaag.
+4. Zolang `deelnemers.js` leeg is, is het logboek een voorbeeld met genummerde hoofdjes, alleen bewaard in de browser.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.
