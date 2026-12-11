@@ -146,6 +146,45 @@ startSparks();
 let caveTimer;
 addEventListener('resize', () => { clearTimeout(caveTimer); caveTimer = setTimeout(drawCave, 150); });
 
+// Hoofdje uit een skin-PNG (64x64, of oud formaat 64x32): het gezicht met de hoedlaag erover, 8x8 pixels
+const skinHeads = {};
+function skinHead(src) {
+  if (!src) return Promise.resolve(null);
+  if (!skinHeads[src]) skinHeads[src] = new Promise(res => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous'; // nodig om een skin van mc-heads.net te kunnen uitlezen
+    img.onload = () => {
+      if (img.naturalWidth !== 64 || (img.naturalHeight !== 64 && img.naturalHeight !== 32)) return res(null);
+      const c = document.createElement('canvas'); c.width = c.height = 8;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.drawImage(img, 8, 8, 8, 8, 0, 0, 8, 8);
+      // hoedlaag alleen als die echt iets toevoegt (oude skins hebben daar soms een dicht, effen vlak)
+      const t = document.createElement('canvas'); t.width = t.height = 8;
+      const tx = t.getContext('2d'); tx.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8);
+      const d = tx.getImageData(0, 0, 8, 8).data;
+      let dicht = true, zelfde = true;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 255) dicht = false;
+        if (d[i] !== d[0] || d[i + 1] !== d[1] || d[i + 2] !== d[2]) zelfde = false;
+      }
+      if (!(dicht && zelfde)) x.drawImage(t, 0, 0);
+      res(c);
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+  return skinHeads[src];
+}
+// Canvas met het hoofdje erop, scherp vergroot
+function headCanvas(face, w) {
+  const c = document.createElement('canvas'); c.width = c.height = w;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(face, 0, 0, w, w);
+  return c;
+}
+// Alleen PNG's uit de eigen map img/skins/
+const skinVan = d => (d && typeof d.skin === 'string' && /^img\/skins\/[\w .-]+\.png$/i.test(d.skin.trim())) ? d.skin.trim() : '';
+
 // Team-avatars: Minecraft-skin als er een naam is ingevuld, anders een gegenereerd pixelhoofd
 function pixelHead(name) {
   const c = document.createElement('canvas');
@@ -207,7 +246,13 @@ document.querySelectorAll('.avatar[data-mc]').forEach(el => {
 
     if (d) {
       const mc = (d.minecraft || '').trim();
-      if (/^[A-Za-z0-9_]{3,16}$/.test(mc)) {
+      const skin = skinVan(d);
+      if (skin) {
+        // eigen skin-PNG; tot die geladen is een gegenereerd hoofdje
+        const plek = pixelHead(d.naam || mc || 'creator');
+        head.appendChild(plek);
+        skinHead(skin).then(face => { if (face) plek.replaceWith(headCanvas(face, 8)); });
+      } else if (/^[A-Za-z0-9_]{3,16}$/.test(mc)) {
         const img = new Image();
         img.alt = '';
         img.src = `https://mc-heads.net/avatar/${mc}/72`;
@@ -458,8 +503,9 @@ const jokes = [
 ];
 
 // Pixelpoppetje (16x16) met drie animaties: knipperen, corruption die zich verspreidt, en glitchen
-function sprite(canvas, mode) {
+function sprite(canvas, mode, face) {
   const ctx = canvas.getContext('2d');
+  if (face) return faceSprite(ctx, mode, face);
   const r = rng(mode + Math.random());
   const skin = ['#c99a78', '#e2b694', '#a8785a'][Math.floor(r() * 3)];
   const hair = ['#3b2a1a', '#6b4a1c', '#1d1d24', '#8a5a2a'][Math.floor(r() * 4)];
@@ -517,6 +563,44 @@ function sprite(canvas, mode) {
   return () => clearInterval(id);
 }
 
+// Dezelfde drie animaties, maar met het echte hoofdje van een deelnemer (8x8, getekend op 16x16)
+function faceSprite(ctx, mode, face) {
+  const r = rng(mode + Math.random());
+  const purple = ['#5b2aa6', '#8b4dff', '#c9a2ff'];
+  const spread = Array.from({ length: 64 }, (_, i) => i).sort(() => r() - 0.5);
+  let f = 0;
+  ctx.imageSmoothingEnabled = false;
+  const draw = () => {
+    ctx.clearRect(0, 0, 16, 16);
+    ctx.drawImage(face, 0, 0, 16, 16);
+    if (mode === 'blink') {
+      const t = f % 24;
+      if (t === 10 || t === 11) ctx.drawImage(face, 0, 3, 8, 1, 0, 8, 16, 2); // knipperen: de rij boven de ogen over de ogen
+      const d = f % 32;
+      if (d > 14) { ctx.fillStyle = '#7fd3ff'; ctx.fillRect(14, 2 + Math.min(d - 15, 8), 1, 2); }
+    } else if (mode === 'corrupt') {
+      const t = f % 48;
+      const n = t < 8 ? 0 : t < 32 ? Math.floor((t - 8) / 24 * 40) : 40;
+      for (let i = 0; i < n; i++) {
+        const p = spread[i];
+        ctx.fillStyle = purple[p % 3];
+        ctx.fillRect((p % 8) * 2, Math.floor(p / 8) * 2, 2, 2);
+      }
+    } else if (f % 6 < 2) {
+      const y = 2 + Math.floor(r() * 12), dx = r() < .5 ? -2 : 2;
+      const slice = ctx.getImageData(0, y, 16, 2);
+      ctx.putImageData(slice, dx, y);
+      ctx.fillStyle = 'rgba(224,80,110,.7)'; ctx.fillRect(0, y, 1, 2);
+      ctx.fillStyle = 'rgba(139,77,255,.7)'; ctx.fillRect(15, y, 1, 2);
+    }
+    f++;
+  };
+  draw();
+  if (reduceMotion) return () => {};
+  const id = setInterval(draw, 125);
+  return () => clearInterval(id);
+}
+
 function startPopups() {
   try { if (localStorage.getItem('cc-popups-off') === '1') return; } catch {}
 
@@ -527,6 +611,14 @@ function startPopups() {
   if (sessionCount() >= SESSION_MAX) return;
 
   const order = jokes.slice().sort(() => Math.random() - 0.5);
+  // Hoofdjes in de popups: voorlopig alleen de organisatie (hun Minecraft-skins).
+  // Komen de skins van de deelnemers binnen, zet dan POPUP_DEELNEMERS op true.
+  const POPUP_ORGANISATIE = ['bintje__', 'Jadehere'];
+  const POPUP_DEELNEMERS = false;
+  const faces = [];
+  const bronnen = POPUP_ORGANISATIE.map(n => `https://mc-heads.net/skin/${encodeURIComponent(n)}`);
+  if (POPUP_DEELNEMERS) bronnen.push(...(Array.isArray(window.DEELNEMERS) ? window.DEELNEMERS : []).map(skinVan).filter(Boolean));
+  bronnen.forEach(src => skinHead(src).then(face => { if (face) faces.push(face); }));
   let shown = 0, stop = null, hideTimer = null, nextTimer = null;
 
   const toast = document.createElement('div');
@@ -554,7 +646,8 @@ function startPopups() {
     toast.querySelector('.toast-label').textContent = corrupt ? 'Corruption-melding' : 'Creator-leven';
     toast.querySelector('.toast-text').textContent = j.text;
     if (stop) stop();
-    stop = sprite(canvas, corrupt ? (Math.random() < 0.5 ? 'corrupt' : 'glitch') : 'blink');
+    const face = faces.length ? faces[Math.floor(Math.random() * faces.length)] : null;
+    stop = sprite(canvas, corrupt ? (Math.random() < 0.5 ? 'corrupt' : 'glitch') : 'blink', face);
     toast.classList.add('show');
     hideTimer = setTimeout(hide, 9000);
     schedule(50000 + Math.random() * 30000);

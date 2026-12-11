@@ -1,0 +1,6 @@
+Zet hier de skins van de deelnemers als PNG (64x64 of 64x32, zoals je ze uit Minecraft of een skin-site haalt).
+
+Gebruik een simpele bestandsnaam zonder rare tekens, bijvoorbeeld: sanne.png, tim-tv.png
+
+Zet daarna in deelnemers.js bij die deelnemer: skin: 'img/skins/sanne.png'
+Het hoofdje uit de skin komt dan op de deelnemerskaart en in de popups op de site.
