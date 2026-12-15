@@ -775,7 +775,7 @@ const music = (() => {
 // Zet hier de volledige link (beginnend met https://). Een knop verschijnt pas als er een link staat.
 const CC_SOCIALS = {
   instagram: 'https://www.instagram.com/creatorcorrupt',
-  tiktok: '',     // bijvoorbeeld 'https://www.tiktok.com/@creatorcorrupt'
+  tiktok: 'https://www.tiktok.com/@creatorcorrupt',
   youtube: ''     // bijvoorbeeld 'https://www.youtube.com/@creatorcorrupt'
 };
 (function socials() {
