@@ -459,7 +459,7 @@
     const up = await db.storage.from('bestanden').upload(pad, f, { contentType: f.type || 'application/octet-stream', upsert: false });
     if (up.error) {
       knop.disabled = false; knop.textContent = 'Uploaden';
-      say(/bucket|not found/i.test(up.error.message || '') ? 'Uploaden lukte niet. Is supabase-onderdeel15.sql uitgevoerd?' : /mime|type/i.test(up.error.message || '') ? 'Dit soort bestand mag niet. Gebruik Word, Excel, PowerPoint, PDF of CSV.' : 'Uploaden lukte niet: ' + up.error.message, true);
+      say(/bucket|not found/i.test(up.error.message || '') ? 'Uploaden lukte niet. Is supabase-onderdeel15.sql uitgevoerd?' : /mime|type/i.test(up.error.message || '') ? 'Dit soort bestand mag niet. Gebruik Word, Excel, PowerPoint, PDF, CSV, PNG of JPG. Is supabase-onderdeel18.sql uitgevoerd?' : 'Uploaden lukte niet: ' + up.error.message, true);
       return;
     }
     const { error } = await db.from('bestanden').insert({

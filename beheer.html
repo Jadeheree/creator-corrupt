@@ -212,14 +212,14 @@
       </section>
 
       <section class="adm-panel" data-panel="bestanden" hidden>
-        <p class="adm-note">Zet hier documenten voor de organisatie neer, zoals titels, het plan van aanpak en de planning. Upload een bestand (Word, Excel, PowerPoint, PDF of CSV, maximaal 50 MB), of voeg een link toe naar een Google Docs-, Google Sheets-, OneDrive- of SharePoint-document waar jullie samen in werken. Zet de deelinstellingen van dat document zelf goed: wie de link heeft, kan er anders misschien niet in. Alleen beheerders (en staff bij wie Bestanden aanstaat) zien deze lijst.</p>
+        <p class="adm-note">Zet hier documenten voor de organisatie neer, zoals titels, het plan van aanpak en de planning. Upload een bestand (Word, Excel, PowerPoint, PDF, CSV of een afbeelding als PNG of JPG, maximaal 50 MB), of voeg een link toe naar een Google Docs-, Google Sheets-, OneDrive- of SharePoint-document waar jullie samen in werken. Zet de deelinstellingen van dat document zelf goed: wie de link heeft, kan er anders misschien niet in. Alleen beheerders (en staff bij wie Bestanden aanstaat) zien deze lijst.</p>
         <form class="adm-form adm-alleen-beheer" id="adm-bestand-form">
           <fieldset class="adm-bestand-wat">
             <legend>Toevoegen als</legend>
             <label class="check"><input type="radio" name="wat" value="bestand" checked><span>Bestand</span></label>
             <label class="check"><input type="radio" name="wat" value="link"><span>Link</span></label>
           </fieldset>
-          <label class="adm-bestand-kies" data-wat="bestand">Bestand<input type="file" name="bestand" required accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.csv,.txt"></label>
+          <label class="adm-bestand-kies" data-wat="bestand">Bestand<input type="file" name="bestand" required accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.csv,.txt,.png,.jpg,.jpeg"></label>
           <label class="adm-bestand-link" data-wat="link" hidden>Link<input type="url" name="link" maxlength="2000" placeholder="https://docs.google.com/..."></label>
           <label>Titel<input type="text" name="titel" required maxlength="120" placeholder="bijvoorbeeld Plan van aanpak"></label>
           <label>Soort<input type="text" name="soort" list="bestand-soorten" maxlength="60" value="Plan van aanpak"></label>
@@ -267,6 +267,6 @@
 <script src="config.js?v=20261211-6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261215-3"></script>
+<script src="beheer.js?v=20261215-4"></script>
 </body>
 </html>
