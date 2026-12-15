@@ -29,7 +29,7 @@
   // Rol: beheerders zien en doen alles; staff ziet alleen de onderdelen die een beheerder aanzet, en kan niets aanpassen
   let rol = 'beheer', rechten = new Set();
   const mag = r => rol === 'beheer' || rechten.has(r);
-  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['taken', 'Taken'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
+  const RECHTEN = [['overzicht', 'Overzicht'], ['taken', 'Taken'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
 
   async function show() {
     const { data: { session } } = await db.auth.getSession();
