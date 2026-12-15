@@ -117,6 +117,19 @@ In **Beheer > Bestanden** zetten jullie documenten neer, zoals titels, het plan 
 2. In **Beheer > Taken** voeg je taken toe met voor wie en een deadline, zet je ze op Te doen, Bezig of Klaar, en vink je ze af.
 3. Staff ziet de takenlijst alleen als **Taken** voor diegene aanstaat in **Beheer > Staff**, en kan niets aanpassen.
 
+## 1m. Meetings met een herinnering per DM (onderdeel 19)
+In **Beheer > Meetings** plannen jullie meetings. Iedereen die is uitgenodigd krijgt een dag van tevoren rond 9 uur een DM van de bot.
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel19.sql` uit.
+2. De DM's gaan via dezelfde Discord-bot als Detective (zie 1j, stap 2 t/m 4). Die bot moet in jullie server zitten.
+3. Vercel > project creator-corrupt > **Settings > Environment Variables**. Zet daar (bij Production):
+   - `DISCORD_BOT_TOKEN` = de token van de bot (staat er al als Detective werkt)
+   - `SUPABASE_SERVICE_ROLE_KEY` = Supabase > **Project Settings > API Keys** > de **secret** / **service_role** key. Geheim: nooit in de website of in GitHub zetten.
+   - `CRON_SECRET` = een lang willekeurig wachtwoord dat je zelf verzint (bijvoorbeeld 40 letters en cijfers). Vercel stuurt het mee, zodat alleen Vercel de herinneringen kan starten.
+   Ga daarna naar **Deployments** > drie puntjes bij de laatste > **Redeploy**.
+4. **Beheer > Meetings > DM-lijst**: voeg iedereen toe met zijn Discord-ID (Ontwikkelaarsmodus aan, rechtsklik op iemand > **Gebruikers-ID kopiëren**) en klik op **Test-DM**.
+   Komt de DM niet aan? Diegene moet in dezelfde server zitten als de bot, en bij die server **Privacyinstellingen > Directe berichten** aan hebben staan.
+5. Vercel > **Settings > Cron Jobs** laat de dagelijkse taak zien (`/api/meeting-herinnering`, elke dag om 8:00 UTC, dus 9:00 in de winter en 10:00 in de zomer). Daar kun je hem ook met **Run** meteen laten lopen.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

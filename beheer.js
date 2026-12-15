@@ -29,7 +29,7 @@
   // Rol: beheerders zien en doen alles; staff ziet alleen de onderdelen die een beheerder aanzet, en kan niets aanpassen
   let rol = 'beheer', rechten = new Set();
   const mag = r => rol === 'beheer' || rechten.has(r);
-  const RECHTEN = [['overzicht', 'Overzicht'], ['taken', 'Taken'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
+  const RECHTEN = [['overzicht', 'Overzicht'], ['meetings', 'Meetings'], ['taken', 'Taken'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
 
   async function show() {
     const { data: { session } } = await db.auth.getSession();
@@ -63,7 +63,7 @@
     const naam = rol === 'beheer' ? me.naam : staff.naam;
     $('adm-name').textContent = naam + (rol === 'staff' ? ' (staff)' : '') + ' · Twitch: ' + twitchNaam(session.user);
     $('adm-intro').textContent = rol === 'beheer'
-      ? 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots, taken, bestanden, staff en de stream-overlays.'
+      ? 'Hier zien jullie alles: meetings, taken, aanmeldingen, opmerkingen, afspraken, spots, bestanden, staff en de stream-overlays.'
       : 'Je bent staff. Je ziet alleen wat de beheerders voor je hebben aangezet, en je kunt niets aanpassen.';
     if (!eerste) { say('Er staat nog niets voor je aan. Vraag een beheerder om onderdelen voor je aan te zetten.'); return; }
 
@@ -77,6 +77,7 @@
     if (mag('afspraken')) await loadTijden();
     if (mag('opmerkingen')) await loadOpmerkingen();
     if (mag('detective')) await loadDetective();
+    if (mag('meetings')) await loadMeetings();
     if (mag('taken')) await loadTaken();
     if (mag('bestanden')) await loadBestanden();
     if (rol === 'beheer') await loadStaff();
@@ -261,6 +262,166 @@
     } catch { say('Ophalen lukte niet. Controleer je internetverbinding.', true); }
     knop.disabled = false; knop.textContent = 'Gokken ophalen uit Discord';
     loadDetective();
+  });
+
+  // Meetings: inplannen, overzicht, en wie een DM krijgt een dag van tevoren (verstuurd door /api/meeting-herinnering)
+  let meetings = [], leden = [], wijzigMeeting = null;
+  const TZ = 'Europe/Amsterdam';
+  const dagNL = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const tijdNL = d => new Intl.DateTimeFormat('nl-NL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(d);
+  const naarInvoer = iso => { const d = new Date(iso); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  async function loadMeetings() {
+    const [m, l] = await Promise.all([
+      db.from('meetings').select('*, meeting_genodigden(lid_id)').order('begint_op'),
+      db.from('meeting_leden').select('*').order('naam')
+    ]);
+    if (m.error || l.error) { $('adm-meetings').replaceChildren(); $('adm-meetings-count').textContent = 'Meetings laden lukte niet. Is supabase-onderdeel19.sql uitgevoerd?'; return; }
+    meetings = m.data || []; leden = l.data || [];
+    renderLeden(); renderMeetingWie(); renderMeetings();
+  }
+  function renderMeetingWie(gekozen) {
+    const aan = new Set(gekozen || leden.map(x => x.id));
+    $('meeting-wie').replaceChildren(...(leden.length ? leden.map(x => {
+      const lab = el('label', 'check adm-recht');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'wie'; cb.value = x.id; cb.checked = aan.has(x.id);
+      lab.append(cb, el('span', null, x.naam));
+      return lab;
+    }) : [el('span', 'adm-note', 'Nog niemand in de DM-lijst. Voeg mensen toe onderaan deze pagina (DM-lijst), dan kun je ze uitnodigen.')]));
+  }
+  function renderMeetings() {
+    const nu = Date.now(), vandaag = dagNL(new Date());
+    const toekomst = meetings.filter(m => new Date(m.begint_op).getTime() + m.duur_min * 6e4 > nu);
+    const volgende = toekomst[0];
+    $('st-meeting').textContent = volgende ? new Date(volgende.begint_op).toLocaleDateString('nl-NL', { timeZone: TZ, day: 'numeric', month: 'short' }) + ' ' + tijdNL(new Date(volgende.begint_op)) : 'geen';
+    const oud = $('meeting-oud').checked;
+    const list = oud ? [...meetings].reverse() : toekomst;
+    $('adm-meetings-count').textContent = meetings.length ? `${toekomst.length} komende meeting${toekomst.length === 1 ? '' : 's'}${oud ? ` · ${meetings.length - toekomst.length} afgelopen` : ''}` : 'Nog geen meetings ingepland.';
+    const naamVan = id => (leden.find(x => x.id === id) || {}).naam;
+    $('adm-meetings').replaceChildren(...list.map(m => {
+      const start = new Date(m.begint_op), voorbij = start.getTime() + m.duur_min * 6e4 <= nu, isVandaag = dagNL(start) === vandaag;
+      const k = el('article', 'adm-taak' + (voorbij ? ' voorbij' : isVandaag ? ' vandaag' : ''));
+      const datum = el('div', 'adm-meeting-datum');
+      datum.append(el('span', null, start.toLocaleDateString('nl-NL', { timeZone: TZ, weekday: 'short' })), el('b', null, start.toLocaleDateString('nl-NL', { timeZone: TZ, day: 'numeric' })), el('span', null, start.toLocaleDateString('nl-NL', { timeZone: TZ, month: 'short' })));
+      const tekst = el('div', 'adm-taak-tekst');
+      tekst.append(el('strong', null, m.titel));
+      if (m.omschrijving) tekst.append(el('p', null, m.omschrijving));
+      const meta = el('div', 'adm-taak-meta');
+      const eind = new Date(start.getTime() + m.duur_min * 6e4);
+      meta.append(el('span', isVandaag && !voorbij ? 'bijna' : null, (isVandaag && !voorbij ? 'Vandaag · ' : '') + tijdNL(start) + ' – ' + tijdNL(eind)));
+      if (m.plek) {
+        if (/^https?:\/\/\S+$/i.test(m.plek)) { const a = el('a', null, m.plek.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); a.href = m.plek; a.target = '_blank'; a.rel = 'noopener noreferrer'; const sp = el('span', null, 'Waar: '); sp.append(a); meta.append(sp); }
+        else meta.append(el('span', null, 'Waar: ' + m.plek));
+      }
+      const wie = (m.meeting_genodigden || []).map(g => naamVan(g.lid_id)).filter(Boolean);
+      meta.append(el('span', null, wie.length ? 'Wie: ' + wie.join(', ') : 'Niemand uitgenodigd'));
+      tekst.append(meta);
+      const herinnering = el('div', 'adm-taak-meta');
+      if (m.herinnerd_op) herinnering.append(el('span', null, '🔔 Herinnering verstuurd ' + fmtDate(m.herinnerd_op) + (m.herinnering_info ? ' · ' + m.herinnering_info : '')));
+      else if (!voorbij && wie.length) {
+        const dagVoor = new Date(start.getTime() - 864e5);
+        herinnering.append(el('span', null, '🔔 Herinnering per DM ' + (dagNL(dagVoor) <= vandaag ? 'bij de eerstvolgende dagelijkse ronde (rond 9 uur)' : dagVoor.toLocaleDateString('nl-NL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'short' }) + ' rond 9 uur')));
+      }
+      if (herinnering.childNodes.length) tekst.append(herinnering);
+      const acties = el('div', 'adm-taak-acties');
+      const wijzig = el('button', 'btn btn-ghost adm-klein', 'Wijzig'); wijzig.type = 'button';
+      wijzig.onclick = () => {
+        const f = $('adm-meeting-form');
+        wijzigMeeting = m;
+        f.elements.titel.value = m.titel; f.elements.begint_op.value = naarInvoer(m.begint_op); f.elements.duur_min.value = m.duur_min;
+        f.elements.plek.value = m.plek || ''; f.elements.omschrijving.value = m.omschrijving || '';
+        renderMeetingWie((m.meeting_genodigden || []).map(g => g.lid_id));
+        f.querySelector('button[type=submit]').textContent = 'Wijziging opslaan'; $('meeting-annuleer').hidden = false;
+        f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.elements.titel.focus();
+      };
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm(`De meeting "${m.titel}" verwijderen? Er wordt dan ook geen herinnering meer gestuurd.`)) return;
+        const { error } = await db.from('meetings').delete().eq('id', m.id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        say(`"${m.titel}" is verwijderd.`); loadMeetings();
+      };
+      acties.append(wijzig, del);
+      k.append(datum, tekst, acties);
+      return k;
+    }));
+    if (meetings.length && !list.length) $('adm-meetings').replaceChildren(el('p', 'adm-note', 'Geen komende meetings. Vink "Ook afgelopen meetings" aan om oude te zien.'));
+  }
+  function stopWijzigen() {
+    const f = $('adm-meeting-form');
+    wijzigMeeting = null; f.reset();
+    f.querySelector('button[type=submit]').textContent = 'Meeting inplannen'; $('meeting-annuleer').hidden = true;
+    renderMeetingWie();
+  }
+  $('meeting-annuleer').addEventListener('click', stopWijzigen);
+  $('meeting-oud').addEventListener('change', renderMeetings);
+  $('adm-meeting-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget, knop = f.querySelector('button[type=submit]');
+    const start = new Date(f.elements.begint_op.value);
+    if (isNaN(start)) { say('Kies een dag en tijd.', true); return; }
+    const gegevens = {
+      titel: f.elements.titel.value.trim(), begint_op: start.toISOString(), duur_min: Number(f.elements.duur_min.value) || 60,
+      plek: f.elements.plek.value.trim() || null, omschrijving: f.elements.omschrijving.value.trim() || null
+    };
+    const wie = [...f.querySelectorAll('input[name=wie]:checked')].map(c => Number(c.value));
+    knop.disabled = true;
+    let id, error;
+    if (wijzigMeeting) {
+      id = wijzigMeeting.id;
+      // nieuwe tijd: dan opnieuw een herinnering sturen
+      if (new Date(wijzigMeeting.begint_op).getTime() !== start.getTime()) Object.assign(gegevens, { herinnerd_op: null, herinnering_info: null });
+      ({ error } = await db.from('meetings').update(gegevens).eq('id', id));
+      if (!error) ({ error } = await db.from('meeting_genodigden').delete().eq('meeting_id', id));
+    } else {
+      gegevens.door_naam = ($('adm-name').textContent || '').split(' · ')[0] || null;
+      const r = await db.from('meetings').insert(gegevens).select('id').single();
+      error = r.error; id = r.data && r.data.id;
+    }
+    if (!error && wie.length) ({ error } = await db.from('meeting_genodigden').insert(wie.map(lid_id => ({ meeting_id: id, lid_id }))));
+    knop.disabled = false;
+    if (error) { say(/meeting|does not exist|relation/i.test(error.message || '') ? 'Opslaan lukte niet. Is supabase-onderdeel19.sql uitgevoerd?' : 'Opslaan lukte niet.', true); return; }
+    say(wijzigMeeting ? `"${gegevens.titel}" is aangepast.` : `"${gegevens.titel}" is ingepland${wie.length ? `. ${wie.length} ${wie.length === 1 ? 'persoon krijgt' : 'mensen krijgen'} een dag van tevoren een DM.` : ', maar niemand is uitgenodigd, dus er gaat geen DM.'}`);
+    stopWijzigen(); loadMeetings();
+  });
+
+  // DM-lijst
+  function renderLeden() {
+    $('adm-leden').replaceChildren(...leden.map(x => {
+      const tr = document.createElement('tr');
+      const acties = el('td'); const knoppen = el('div', 'adm-bestand-acties');
+      const test = el('button', 'btn btn-ghost adm-klein', 'Test-DM'); test.type = 'button';
+      test.onclick = async () => {
+        test.disabled = true; say(`Test-DM naar ${x.naam} wordt verstuurd…`);
+        try {
+          const { data: { session } } = await db.auth.getSession();
+          const r = await fetch('/api/meeting-herinnering', { method: 'POST', headers: { Authorization: 'Bearer ' + (session && session.access_token), 'Content-Type': 'application/json' }, body: JSON.stringify({ test_lid: x.id }) });
+          const uit = await r.json().catch(() => ({}));
+          if (!r.ok || !uit.ok) say(uit.fout || 'Test-DM versturen lukte niet.', true); else say(`Test-DM verstuurd naar ${x.naam}. Kijk in Discord of hij is aangekomen.`);
+        } catch { say('Test-DM versturen lukte niet. Controleer je internetverbinding.', true); }
+        test.disabled = false;
+      };
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm(`${x.naam} uit de DM-lijst halen? Diegene krijgt dan geen herinneringen meer.`)) return;
+        const { error } = await db.from('meeting_leden').delete().eq('id', x.id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        loadMeetings();
+      };
+      knoppen.append(test, del); acties.append(knoppen);
+      tr.append(el('td', null, x.naam), el('td', null, x.discord_id), acties);
+      return tr;
+    }));
+    if (!leden.length) { const tr = document.createElement('tr'); const td = el('td', 'adm-note', 'Nog niemand toegevoegd.'); td.colSpan = 3; tr.append(td); $('adm-leden').replaceChildren(tr); }
+  }
+  $('adm-lid-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const id = f.elements.discord_id.value.replace(/\D/g, '');
+    if (!/^[0-9]{15,22}$/.test(id)) { say('Een Discord-ID bestaat uit 15 tot 22 cijfers. Klik in Discord rechts op iemand > Gebruikers-ID kopiëren.', true); return; }
+    const { error } = await db.from('meeting_leden').insert({ naam: f.elements.naam.value.trim(), discord_id: id });
+    if (error) { say(/duplicate|unique/i.test(error.message || '') ? 'Dit Discord-ID staat al in de lijst.' : 'Toevoegen lukte niet. Is supabase-onderdeel19.sql uitgevoerd?', true); return; }
+    say(`${f.elements.naam.value.trim()} staat in de DM-lijst. Klik op Test-DM om te kijken of het aankomt.`);
+    f.reset(); loadMeetings();
   });
 
   // Takenlijst: wat moet er gebeuren, voor wie, wanneer af, en is het te doen, bezig of klaar

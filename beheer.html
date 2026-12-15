@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261215-3">
+<link rel="stylesheet" href="style.css?v=20261215-5">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -59,6 +59,7 @@
       <nav class="adm-tabs" role="tablist">
         <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
         <button type="button" role="tab" data-tab="taken" aria-selected="false">Taken <span class="adm-badge" id="tab-taken-open" hidden></span></button>
+        <button type="button" role="tab" data-tab="meetings" aria-selected="false">Meetings</button>
         <button type="button" role="tab" data-tab="aanmeldingen" aria-selected="false">Aanmeldingen</button>
         <button type="button" role="tab" data-tab="opmerkingen" aria-selected="false">Opmerkingen <span class="adm-badge" id="tab-opm-nieuw" hidden></span></button>
         <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
@@ -78,6 +79,7 @@
           <li><strong id="st-opm">–</strong><span>Nieuwe opmerkingen</span></li>
           <li><strong id="st-spots">–</strong><span>Spots bezet</span></li>
           <li><strong id="st-taken">–</strong><span>Open taken</span></li>
+          <li><strong id="st-meeting">–</strong><span>Volgende meeting</span></li>
         </ul>
         <p class="adm-note">Laatste aanmelding: <span id="st-laatste">–</span></p>
         <div class="adm-alleen-beheer adm-discord">
@@ -186,6 +188,46 @@
         </div>
       </section>
 
+      <section class="adm-panel" data-panel="meetings" hidden>
+        <p class="adm-note">Plan hier meetings van de organisatie. Iedereen die je uitnodigt krijgt een dag van tevoren (rond 9 uur 's ochtends) een DM van de Creator Corrupt-bot in Discord ter herinnering.</p>
+        <form class="adm-form adm-alleen-beheer" id="adm-meeting-form">
+          <label class="adm-meeting-titel">Meeting<input type="text" name="titel" required maxlength="150" placeholder="bijvoorbeeld Overleg plan van aanpak"></label>
+          <label>Dag en tijd<input type="datetime-local" name="begint_op" required></label>
+          <label>Duur (min)<input type="number" name="duur_min" value="60" min="5" max="720" step="5" required></label>
+          <label class="adm-meeting-plek">Waar<input type="text" name="plek" maxlength="500" placeholder="Discord-kanaal, link of adres (optioneel)"></label>
+          <label class="adm-meeting-oms">Uitleg / agenda (optioneel)<input type="text" name="omschrijving" maxlength="2000"></label>
+          <fieldset class="adm-meeting-wie">
+            <legend>Uitnodigen (krijgen een DM)</legend>
+            <div class="adm-rechten" id="meeting-wie"></div>
+          </fieldset>
+          <div class="adm-meeting-knoppen">
+            <button class="btn" type="submit">Meeting inplannen</button>
+            <button class="btn btn-ghost" type="button" id="meeting-annuleer" hidden>Annuleren</button>
+          </div>
+        </form>
+        <div class="adm-tools">
+          <label class="check"><input type="checkbox" id="meeting-oud"><span>Ook afgelopen meetings</span></label>
+        </div>
+        <p class="adm-count" id="adm-meetings-count"></p>
+        <div class="adm-taken" id="adm-meetings"></div>
+
+        <details class="adm-meeting-leden adm-alleen-beheer">
+          <summary>DM-lijst: wie kan een herinnering krijgen</summary>
+          <p class="adm-note">Voeg iedereen van de organisatie toe met zijn Discord-ID. Zet in Discord <b>Gebruikersinstellingen &gt; Geavanceerd &gt; Ontwikkelaarsmodus</b> aan, klik rechts op iemand &gt; <b>Gebruikers-ID kopiëren</b>. Diegene moet in dezelfde server zitten als de bot en DM's van serverleden toestaan. Gebruik <b>Test-DM</b> om te kijken of het aankomt.</p>
+          <form class="adm-form" id="adm-lid-form">
+            <label>Naam<input type="text" name="naam" required maxlength="60" placeholder="bijvoorbeeld Jade"></label>
+            <label>Discord-ID<input type="text" name="discord_id" required inputmode="numeric" pattern="[0-9]{15,22}" maxlength="22" placeholder="123456789012345678"></label>
+            <button class="btn" type="submit">Toevoegen</button>
+          </form>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Naam</th><th>Discord-ID</th><th></th></tr></thead>
+              <tbody id="adm-leden"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
       <section class="adm-panel" data-panel="taken" hidden>
         <p class="adm-note">De takenlijst van de organisatie: wat er moet gebeuren, wie het doet en wanneer het af moet zijn. Vink een taak af als hij klaar is.</p>
         <form class="adm-form adm-alleen-beheer" id="adm-taak-form">
@@ -267,6 +309,6 @@
 <script src="config.js?v=20261211-6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261215-4"></script>
+<script src="beheer.js?v=20261215-5"></script>
 </body>
 </html>
