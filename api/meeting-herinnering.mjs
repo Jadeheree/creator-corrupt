@@ -1,4 +1,5 @@
-// Creator Corrupt: stuurt een dag voor elke meeting een herinnering per Discord-DM naar de genodigden.
+// Creator Corrupt: stuurt een dag voor elke meeting een herinnering per Discord-DM naar de genodigden,
+// en een herinnering in het Discord-kanaal meeting (via de database, supabase-onderdeel21.sql).
 // GET  wordt elke dag aangeroepen door Vercel Cron (zie vercel.json): alle meetings van vandaag en morgen
 //      waarvoor nog geen herinnering is verstuurd, krijgen er nu een.
 // POST met de inlog van een beheerder en {"test_lid": id}: stuurt een test-DM naar één persoon (knop in Beheer > Meetings).
@@ -103,7 +104,10 @@ export async function GET(request) {
       const r = await dm(l.discord_id, bericht(m, false));
       if (r.ok) goed.push(l.naam); else fout.push(l.naam + ': ' + r.fout);
     }
-    const info = leden.length ? `DM naar ${goed.length} van ${leden.length}` + (fout.length ? ' · niet gelukt: ' + fout.join('; ') : '') : 'Niemand uitgenodigd, geen DM verstuurd';
+    // ook een herinnering in het kanaal meeting (de webhook staat alleen in de database)
+    let kanaal = 'kanaal meeting';
+    await db('rpc/discord_meeting_herinnering', { method: 'POST', body: JSON.stringify({ p_meeting: m.id }) }).catch(() => { kanaal = 'kanaal meeting niet gelukt (is supabase-onderdeel21.sql uitgevoerd?)'; });
+    const info = (leden.length ? `DM naar ${goed.length} van ${leden.length}` + (fout.length ? ' · niet gelukt: ' + fout.join('; ') : '') : 'Niemand uitgenodigd, geen DM') + ' · ' + kanaal;
     await db(`meetings?id=eq.${m.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ herinnerd_op: new Date().toISOString(), herinnering_info: info.slice(0, 1000) }) }).catch(() => {});
     uitslag.push({ meeting: m.titel, info });
   }
