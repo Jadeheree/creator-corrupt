@@ -774,7 +774,7 @@ const music = (() => {
 // Socials van Creator Corrupt zelf, onderaan elke pagina.
 // Zet hier de volledige link (beginnend met https://). Een knop verschijnt pas als er een link staat.
 const CC_SOCIALS = {
-  instagram: '',  // bijvoorbeeld 'https://www.instagram.com/creatorcorrupt'
+  instagram: 'https://www.instagram.com/creatorcorrupt',
   tiktok: '',     // bijvoorbeeld 'https://www.tiktok.com/@creatorcorrupt'
   youtube: ''     // bijvoorbeeld 'https://www.youtube.com/@creatorcorrupt'
 };
