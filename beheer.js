@@ -262,7 +262,7 @@
     loadDetective();
   });
 
-  // Bestanden: Word, Excel, PDF ... uploaden naar een afgeschermde opslagmap, downloaden en verwijderen
+  // Bestanden: Word, Excel, PDF ... uploaden naar een afgeschermde opslagmap, of een link naar een online document (Google Docs, OneDrive ...)
   let bestanden = [];
   const fmtGrootte = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   async function loadBestanden() {
@@ -277,15 +277,24 @@
   }
   function renderBestanden() {
     const q = $('bestand-zoek').value.trim().toLowerCase(), soort = $('bestand-soort').value;
-    const list = bestanden.filter(b => (!soort || b.soort === soort) && (!q || [b.titel, b.soort, b.bestandsnaam, b.omschrijving].some(v => String(v || '').toLowerCase().includes(q))));
-    $('adm-bestanden-count').textContent = bestanden.length ? `${list.length} van ${bestanden.length} bestanden` : 'Nog geen bestanden geüpload.';
+    const list = bestanden.filter(b => (!soort || b.soort === soort) && (!q || [b.titel, b.soort, b.bestandsnaam, b.link, b.omschrijving].some(v => String(v || '').toLowerCase().includes(q))));
+    $('adm-bestanden-count').textContent = bestanden.length ? `${list.length} van ${bestanden.length} bestanden en links` : 'Nog geen bestanden of links toegevoegd.';
     $('adm-bestanden').replaceChildren(...list.map(b => {
       const tr = document.createElement('tr');
       const titel = el('td'); titel.append(el('strong', null, b.titel)); if (b.omschrijving) titel.append(el('div', 'adm-sub', b.omschrijving));
-      const best = el('td'); best.append(el('span', null, b.bestandsnaam), el('div', 'adm-sub', fmtGrootte(b.grootte)));
+      const best = el('td');
+      if (b.link) {
+        let host = ''; try { host = new URL(b.link).hostname.replace(/^www\./, ''); } catch {}
+        best.append(el('span', null, 'Link' + (host ? ' · ' + host : '')), el('div', 'adm-sub adm-link-tekst', b.link));
+      } else best.append(el('span', null, b.bestandsnaam), el('div', 'adm-sub', fmtGrootte(b.grootte)));
       const wanneer = el('td'); wanneer.append(el('span', null, fmtDate(b.geupload_op))); if (b.door_naam) wanneer.append(el('div', 'adm-sub', b.door_naam));
       const acties = el('td'); const knoppen = el('div', 'adm-bestand-acties');
-      const open = el('button', 'btn btn-ghost', 'Downloaden'); open.type = 'button';
+      let open;
+      if (b.link && /^https?:\/\//i.test(b.link)) {
+        open = el('a', 'btn btn-ghost', 'Openen'); open.href = b.link; open.target = '_blank'; open.rel = 'noopener noreferrer';
+      } else if (b.link) open = el('span');
+      else {
+      open = el('button', 'btn btn-ghost', 'Downloaden'); open.type = 'button';
       open.onclick = async () => {
         open.disabled = true;
         const { data, error } = await db.storage.from('bestanden').createSignedUrl(b.pad, 60, { download: b.bestandsnaam });
@@ -294,12 +303,15 @@
         const a = document.createElement('a'); a.href = data.signedUrl; a.rel = 'noopener';
         document.body.appendChild(a); a.click(); a.remove();
       };
+      }
       const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
       del.onclick = async () => {
-        if (!confirm(`"${b.titel}" (${b.bestandsnaam}) definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
+        if (!confirm(b.link ? `De link "${b.titel}" uit de lijst halen? Het document zelf blijft bestaan.` : `"${b.titel}" (${b.bestandsnaam}) definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
         del.disabled = true;
-        const { error } = await db.storage.from('bestanden').remove([b.pad]);
-        if (error) { del.disabled = false; say('Verwijderen lukte niet.', true); return; }
+        if (b.pad) {
+          const { error } = await db.storage.from('bestanden').remove([b.pad]);
+          if (error) { del.disabled = false; say('Verwijderen lukte niet.', true); return; }
+        }
         const r = await db.from('bestanden').delete().eq('id', b.id);
         if (r.error) { del.disabled = false; say('Het bestand is weg, maar de regel in de lijst kon niet verwijderd worden.', true); return; }
         say(`"${b.titel}" is verwijderd.`); loadBestanden();
@@ -315,9 +327,36 @@
     const f = e.target.files[0], titel = e.target.form.elements.titel;
     if (f && !titel.value.trim()) titel.value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 120);
   });
-  $('adm-bestand-form').addEventListener('submit', async e => {
+  // Kiezen tussen een bestand uploaden en een link toevoegen
+  const bestandForm = $('adm-bestand-form');
+  const zetWat = () => {
+    const wat = bestandForm.elements.wat.value;
+    bestandForm.querySelectorAll('[data-wat]').forEach(l => { const aan = l.dataset.wat === wat; l.hidden = !aan; l.querySelector('input').required = aan; });
+    bestandForm.querySelector('button[type=submit]').textContent = wat === 'link' ? 'Link toevoegen' : 'Uploaden';
+  };
+  bestandForm.querySelectorAll('input[name=wat]').forEach(r => r.addEventListener('change', zetWat));
+  zetWat();
+  bestandForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const form = e.currentTarget, f = form.elements.bestand.files[0];
+    const form = e.currentTarget;
+    const naam = ($('adm-name').textContent || '').split(' · ')[0];
+    if (form.elements.wat.value === 'link') {
+      const link = form.elements.link.value.trim();
+      if (!/^https?:\/\/\S+$/i.test(link)) { say('Vul een volledige link in die begint met https://', true); return; }
+      const knop = form.querySelector('button[type=submit]'); knop.disabled = true;
+      const { error } = await db.from('bestanden').insert({
+        titel: form.elements.titel.value.trim(), soort: form.elements.soort.value.trim() || 'Overig',
+        omschrijving: form.elements.omschrijving.value.trim() || null, link, grootte: 0, door_naam: naam || null
+      });
+      knop.disabled = false;
+      if (error) { say(/link|column|bestand_of_link|null value/i.test(error.message || '') ? 'Link opslaan lukte niet. Is supabase-onderdeel16.sql uitgevoerd?' : 'Link opslaan lukte niet.', true); return; }
+      say(`De link "${form.elements.titel.value.trim()}" is toegevoegd.`);
+      const soort = form.elements.soort.value; form.reset(); form.elements.soort.value = soort;
+      form.elements.wat.value = 'link'; zetWat();
+      loadBestanden();
+      return;
+    }
+    const f = form.elements.bestand.files[0];
     if (!f) return;
     if (f.size > 50 * 1048576) { say('Dit bestand is groter dan 50 MB.', true); return; }
     const knop = form.querySelector('button[type=submit]'); knop.disabled = true; knop.textContent = 'Uploaden…';
@@ -329,7 +368,6 @@
       say(/bucket|not found/i.test(up.error.message || '') ? 'Uploaden lukte niet. Is supabase-onderdeel15.sql uitgevoerd?' : /mime|type/i.test(up.error.message || '') ? 'Dit soort bestand mag niet. Gebruik Word, Excel, PowerPoint, PDF of CSV.' : 'Uploaden lukte niet: ' + up.error.message, true);
       return;
     }
-    const naam = ($('adm-name').textContent || '').split(' · ')[0];
     const { error } = await db.from('bestanden').insert({
       titel: form.elements.titel.value.trim(), soort: form.elements.soort.value.trim() || 'Overig',
       omschrijving: form.elements.omschrijving.value.trim() || null, pad, bestandsnaam: f.name.slice(-200), grootte: f.size, door_naam: naam || null
@@ -337,7 +375,7 @@
     knop.disabled = false; knop.textContent = 'Uploaden';
     if (error) { await db.storage.from('bestanden').remove([pad]); say('Opslaan in de lijst lukte niet.', true); return; }
     say(`"${form.elements.titel.value.trim()}" is geüpload.`);
-    const soort = form.elements.soort.value; form.reset(); form.elements.soort.value = soort;
+    const soort = form.elements.soort.value; form.reset(); form.elements.soort.value = soort; zetWat();
     loadBestanden();
   });
 

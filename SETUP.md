@@ -109,6 +109,7 @@ In **Beheer > Bestanden** zetten jullie documenten neer, zoals titels, het plan 
 1. Supabase > **SQL Editor**: voer `supabase-onderdeel15.sql` uit. Dit maakt de afgeschermde opslagmap `bestanden` en de lijst met titels aan.
 2. Klaar. Kies in **Beheer > Bestanden** een bestand, geef het een titel en soort, en klik op **Uploaden**. Met **Downloaden** open je het weer.
 3. Alleen beheerders kunnen uploaden en verwijderen. Staff ziet en downloadt de bestanden alleen als **Bestanden** voor diegene aanstaat in **Beheer > Staff**.
+4. Ook links toevoegen (Google Docs, Google Sheets, OneDrive, SharePoint) om samen in te werken: voer `supabase-onderdeel16.sql` uit. Kies dan bij **Toevoegen als** voor **Link**. Zet in het document zelf de deelinstellingen goed, anders kunnen anderen er niet in.
 
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.

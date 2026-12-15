@@ -989,3 +989,10 @@ footer.foot{padding-bottom:84px}
 .adm-bestand-oms{flex:1;min-width:220px}
 .adm-bestand-oms input{width:100%}
 .adm-bestand-acties{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+.adm-bestand-wat{display:flex;gap:12px;align-items:center;border:0;margin:0;padding:0 0 8px}
+.adm-bestand-wat legend{font-size:.85rem;color:var(--muted);padding:0;margin-bottom:4px}
+.adm-bestand-wat .check{margin:0;display:flex;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)}
+.adm-bestand-link{min-width:280px;flex:1}
+.adm-bestand-link input{width:100%}
+#adm-bestand-form [hidden]{display:none!important}
+.adm-link-tekst{word-break:break-all}

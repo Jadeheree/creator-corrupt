@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261215-1">
+<link rel="stylesheet" href="style.css?v=20261215-2">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -185,9 +185,15 @@
       </section>
 
       <section class="adm-panel" data-panel="bestanden" hidden>
-        <p class="adm-note">Zet hier documenten voor de organisatie neer, zoals titels, het plan van aanpak en de planning. Word, Excel, PowerPoint, PDF en CSV, maximaal 50 MB per bestand. Alleen beheerders (en staff bij wie Bestanden aanstaat) kunnen ze openen.</p>
+        <p class="adm-note">Zet hier documenten voor de organisatie neer, zoals titels, het plan van aanpak en de planning. Upload een bestand (Word, Excel, PowerPoint, PDF of CSV, maximaal 50 MB), of voeg een link toe naar een Google Docs-, Google Sheets-, OneDrive- of SharePoint-document waar jullie samen in werken. Zet de deelinstellingen van dat document zelf goed: wie de link heeft, kan er anders misschien niet in. Alleen beheerders (en staff bij wie Bestanden aanstaat) zien deze lijst.</p>
         <form class="adm-form adm-alleen-beheer" id="adm-bestand-form">
-          <label class="adm-bestand-kies">Bestand<input type="file" name="bestand" required accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.csv,.txt"></label>
+          <fieldset class="adm-bestand-wat">
+            <legend>Toevoegen als</legend>
+            <label class="check"><input type="radio" name="wat" value="bestand" checked><span>Bestand</span></label>
+            <label class="check"><input type="radio" name="wat" value="link"><span>Link</span></label>
+          </fieldset>
+          <label class="adm-bestand-kies" data-wat="bestand">Bestand<input type="file" name="bestand" required accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.csv,.txt"></label>
+          <label class="adm-bestand-link" data-wat="link" hidden>Link<input type="url" name="link" maxlength="2000" placeholder="https://docs.google.com/..."></label>
           <label>Titel<input type="text" name="titel" required maxlength="120" placeholder="bijvoorbeeld Plan van aanpak"></label>
           <label>Soort<input type="text" name="soort" list="bestand-soorten" maxlength="60" value="Plan van aanpak"></label>
           <label class="adm-bestand-oms">Omschrijving (optioneel)<input type="text" name="omschrijving" maxlength="1000"></label>
@@ -207,7 +213,7 @@
         <p class="adm-count" id="adm-bestanden-count"></p>
         <div class="adm-table-wrap">
           <table class="adm-table">
-            <thead><tr><th>Titel</th><th>Soort</th><th>Bestand</th><th>Geüpload</th><th></th></tr></thead>
+            <thead><tr><th>Titel</th><th>Soort</th><th>Bestand of link</th><th>Geüpload</th><th></th></tr></thead>
             <tbody id="adm-bestanden"></tbody>
           </table>
         </div>
@@ -234,6 +240,6 @@
 <script src="config.js?v=20261211-6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261215-1"></script>
+<script src="beheer.js?v=20261215-2"></script>
 </body>
 </html>
