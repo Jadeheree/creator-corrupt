@@ -1035,3 +1035,32 @@ footer.foot{padding-bottom:84px}
 .adm-meeting-wie .check{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:.95rem}
 .adm-tools .check{display:flex;align-items:center;gap:8px}
 .adm-tools .check input{flex:none;min-width:0;width:auto}
+
+/* Socials-balk rechts die meescrolt */
+.zij-socials{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:6px;padding:8px 6px;background:rgba(10,6,16,.85);border:1px solid var(--line-2);border-right:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.zij-socials a{display:grid;place-items:center;width:40px;height:40px;color:var(--ink);border:1px solid transparent;transition:color .15s,background .15s,border-color .15s}
+.zij-socials a:hover,.zij-socials a:focus-visible{color:#fff;background:var(--purple-700);border-color:var(--purple-500)}
+.zij-socials svg{width:22px;height:22px}
+@media(max-width:560px){.zij-socials{top:auto;bottom:16px;left:16px;right:auto;transform:none;flex-direction:row;border:1px solid var(--line-2);padding:3px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.zij-socials a{width:36px;height:36px}.zij-socials svg{width:20px;height:20px}}
+@media print{.zij-socials{display:none}}
+
+/* Telefoon: zwevende knoppen compact, niets klein of ingezoomd */
+@media(max-width:560px){
+  .music-btn{padding:0;width:44px;height:44px;justify-content:center}
+  .music-btn .music-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .foot{padding-bottom:72px}
+  input,select,textarea{font-size:16px!important}
+}
+@media(pointer:coarse){
+  .foot-login{display:inline-flex;align-items:center;min-height:44px}
+  .toast-mute{min-height:40px;padding:0 6px}
+  .toast-close{min-width:40px;min-height:40px}
+  .cast-btn{min-height:40px}
+}
+@media(max-width:560px){
+  .adm-table-stapel thead{display:none}
+  .adm-table-stapel,.adm-table-stapel tbody,.adm-table-stapel tr,.adm-table-stapel td{display:block;width:100%}
+  .adm-table-stapel tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .adm-table-stapel td{padding:3px 0;border:0}
+  .adm-table-stapel .adm-bestand-acties{justify-content:flex-start;margin-top:6px}
+}

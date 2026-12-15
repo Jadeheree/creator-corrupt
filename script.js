@@ -791,3 +791,27 @@ const CC_SOCIALS = {
   plek.replaceChildren(...links);
   plek.hidden = !links.length;
 })();
+
+// Socials-balk rechts die meescrolt (zelfde links als hierboven, op elke pagina behalve beheer)
+(function zijSocials() {
+  if (document.getElementById('adm-app')) return;
+  const iconen = {
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2.3 1.9 3.9 4.2 4.1v3.2c-1.5.1-2.9-.3-4.2-1.1v6.2c0 3.6-2.6 6.1-6 6.1a5.9 5.9 0 0 1-6-5.9c0-3.5 2.9-6.2 6.6-5.8v3.3c-1.8-.4-3.4.8-3.4 2.5 0 1.5 1.2 2.6 2.7 2.6 1.6 0 2.8-1.1 2.8-3.1V3h3.3z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 8.2c-.2-1.6-1-2.7-2.6-2.9C17.3 5 12 5 12 5s-5.3 0-7.4.3C3 5.5 2.2 6.6 2 8.2 1.8 9.4 1.8 12 1.8 12s0 2.6.2 3.8c.2 1.6 1 2.7 2.6 2.9 2.1.3 7.4.3 7.4.3s5.3 0 7.4-.3c1.6-.2 2.4-1.3 2.6-2.9.2-1.2.2-3.8.2-3.8s0-2.6-.2-3.8zM10 15.2V8.8l5.4 3.2-5.4 3.2z"/></svg>'
+  };
+  const namen = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+  const links = Object.keys(namen).filter(k => /^https:\/\/\S+$/i.test((CC_SOCIALS[k] || '').trim()));
+  if (!links.length) return;
+  const balk = document.createElement('aside');
+  balk.className = 'zij-socials';
+  balk.setAttribute('aria-label', 'Creator Corrupt op social media');
+  links.forEach(k => {
+    const a = document.createElement('a');
+    a.href = CC_SOCIALS[k].trim(); a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', 'Creator Corrupt op ' + namen[k]); a.title = namen[k];
+    a.innerHTML = iconen[k];
+    balk.appendChild(a);
+  });
+  document.body.appendChild(balk);
+})();
