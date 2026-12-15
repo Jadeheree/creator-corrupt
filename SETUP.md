@@ -111,6 +111,11 @@ In **Beheer > Bestanden** zetten jullie documenten neer, zoals titels, het plan 
 3. Alleen beheerders kunnen uploaden en verwijderen. Staff ziet en downloadt de bestanden alleen als **Bestanden** voor diegene aanstaat in **Beheer > Staff**.
 4. Ook links toevoegen (Google Docs, Google Sheets, OneDrive, SharePoint) om samen in te werken: voer `supabase-onderdeel16.sql` uit. Kies dan bij **Toevoegen als** voor **Link**. Zet in het document zelf de deelinstellingen goed, anders kunnen anderen er niet in.
 
+## 1l. Takenlijst in Beheer (onderdeel 17)
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel17.sql` uit.
+2. In **Beheer > Taken** voeg je taken toe met voor wie en een deadline, zet je ze op Te doen, Bezig of Klaar, en vink je ze af.
+3. Staff ziet de takenlijst alleen als **Taken** voor diegene aanstaat in **Beheer > Staff**, en kan niets aanpassen.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

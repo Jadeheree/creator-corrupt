@@ -29,7 +29,7 @@
   // Rol: beheerders zien en doen alles; staff ziet alleen de onderdelen die een beheerder aanzet, en kan niets aanpassen
   let rol = 'beheer', rechten = new Set();
   const mag = r => rol === 'beheer' || rechten.has(r);
-  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
+  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['taken', 'Taken'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
 
   async function show() {
     const { data: { session } } = await db.auth.getSession();
@@ -63,7 +63,7 @@
     const naam = rol === 'beheer' ? me.naam : staff.naam;
     $('adm-name').textContent = naam + (rol === 'staff' ? ' (staff)' : '') + ' · Twitch: ' + twitchNaam(session.user);
     $('adm-intro').textContent = rol === 'beheer'
-      ? 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots, bestanden, staff en de stream-overlays.'
+      ? 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots, taken, bestanden, staff en de stream-overlays.'
       : 'Je bent staff. Je ziet alleen wat de beheerders voor je hebben aangezet, en je kunt niets aanpassen.';
     if (!eerste) { say('Er staat nog niets voor je aan. Vraag een beheerder om onderdelen voor je aan te zetten.'); return; }
 
@@ -77,6 +77,7 @@
     if (mag('afspraken')) await loadTijden();
     if (mag('opmerkingen')) await loadOpmerkingen();
     if (mag('detective')) await loadDetective();
+    if (mag('taken')) await loadTaken();
     if (mag('bestanden')) await loadBestanden();
     if (rol === 'beheer') await loadStaff();
   }
@@ -260,6 +261,99 @@
     } catch { say('Ophalen lukte niet. Controleer je internetverbinding.', true); }
     knop.disabled = false; knop.textContent = 'Gokken ophalen uit Discord';
     loadDetective();
+  });
+
+  // Takenlijst: wat moet er gebeuren, voor wie, wanneer af, en is het te doen, bezig of klaar
+  let taken = [];
+  const STATUS_TAAK = [['te_doen', 'Te doen'], ['bezig', 'Bezig'], ['klaar', 'Klaar']];
+  const vandaag = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const fmtDag = d => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+  async function loadTaken() {
+    const { data, error } = await db.from('taken').select('*').order('aangemaakt_op', { ascending: true });
+    if (error) { taken = []; $('adm-taken').replaceChildren(); $('adm-taken-count').textContent = 'Taken laden lukte niet. Is supabase-onderdeel17.sql uitgevoerd?'; return; }
+    taken = data || [];
+    const namen = [...new Set(taken.map(t => t.voor_wie).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nl'));
+    const sel = $('taak-wie-filter'), was = sel.value;
+    sel.replaceChildren(new Option('Iedereen', ''), ...namen.map(x => new Option(x, x)));
+    sel.value = namen.includes(was) ? was : '';
+    $('taak-wie').replaceChildren(...namen.map(x => new Option(x)));
+    renderTaken();
+  }
+  function renderTaken() {
+    const open = taken.filter(t => t.status !== 'klaar').length;
+    $('st-taken').textContent = open;
+    $('tab-taken-open').textContent = open || ''; $('tab-taken-open').hidden = !open;
+    const q = $('taak-zoek').value.trim().toLowerCase(), f = $('taak-filter').value, wie = $('taak-wie-filter').value;
+    const rang = { bezig: 0, te_doen: 1, klaar: 2 };
+    const list = taken.filter(t => (f === 'open' ? t.status !== 'klaar' : !f || t.status === f) && (!wie || t.voor_wie === wie)
+        && (!q || [t.titel, t.omschrijving, t.voor_wie].some(v => String(v || '').toLowerCase().includes(q))))
+      .sort((a, b) => rang[a.status] - rang[b.status] || (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.id - b.id);
+    $('adm-taken-count').textContent = taken.length ? `${list.length} van ${taken.length} taken · ${open} nog niet klaar` : 'Nog geen taken. Voeg hierboven de eerste toe.';
+    const nu = vandaag(), over3 = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+    const opslaan = async (t, wijziging) => {
+      const { error } = await db.from('taken').update(wijziging).eq('id', t.id);
+      if (error) { say('Opslaan lukte niet.', true); renderTaken(); return false; }
+      Object.assign(t, wijziging); renderTaken(); return true;
+    };
+    $('adm-taken').replaceChildren(...list.map(t => {
+      const k = el('article', 'adm-taak ' + t.status.replace('_', '-'));
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.status === 'klaar'; cb.disabled = rol === 'staff';
+      cb.setAttribute('aria-label', `${t.titel} is klaar`);
+      cb.onchange = () => opslaan(t, cb.checked ? { status: 'klaar', klaar_op: new Date().toISOString() } : { status: 'te_doen', klaar_op: null });
+      const tekst = el('div', 'adm-taak-tekst');
+      tekst.append(el('strong', null, t.titel));
+      if (t.omschrijving) tekst.append(el('p', null, t.omschrijving));
+      const meta = el('div', 'adm-taak-meta');
+      if (t.voor_wie) meta.append(el('span', null, 'Voor: ' + t.voor_wie));
+      if (t.deadline) {
+        const laat = t.status !== 'klaar' && t.deadline < nu, bijna = t.status !== 'klaar' && !laat && t.deadline <= over3;
+        meta.append(el('span', laat ? 'laat' : bijna ? 'bijna' : null, (laat ? 'Te laat · ' : t.deadline === nu && t.status !== 'klaar' ? 'Vandaag · ' : '') + 'Deadline ' + fmtDag(t.deadline)));
+      }
+      if (t.status === 'klaar' && t.klaar_op) meta.append(el('span', null, 'Klaar op ' + fmtDate(t.klaar_op)));
+      else meta.append(el('span', null, 'Toegevoegd ' + fmtDate(t.aangemaakt_op) + (t.door_naam ? ' door ' + t.door_naam : '')));
+      tekst.append(meta);
+      const acties = el('div', 'adm-taak-acties');
+      const st = document.createElement('select'); st.setAttribute('aria-label', 'Status'); st.disabled = rol === 'staff';
+      STATUS_TAAK.forEach(([v, n]) => st.append(new Option(n, v, false, v === t.status)));
+      st.onchange = () => opslaan(t, { status: st.value, klaar_op: st.value === 'klaar' ? new Date().toISOString() : null });
+      const wijzig = el('button', 'btn btn-ghost adm-klein', 'Wijzig'); wijzig.type = 'button';
+      wijzig.onclick = async () => {
+        const titel = prompt('Taak', t.titel); if (titel === null) return;
+        if (!titel.trim()) { say('Een taak moet een naam hebben.', true); return; }
+        const voor = prompt('Voor wie (leeg laten mag)', t.voor_wie || ''); if (voor === null) return;
+        const dl = prompt('Deadline (jjjj-mm-dd, leeg laten mag)', t.deadline || ''); if (dl === null) return;
+        if (dl.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(dl.trim())) { say('Schrijf de deadline als jjjj-mm-dd, bijvoorbeeld 2027-01-04.', true); return; }
+        const oms = prompt('Uitleg (leeg laten mag)', t.omschrijving || ''); if (oms === null) return;
+        if (await opslaan(t, { titel: titel.trim().slice(0, 200), voor_wie: voor.trim().slice(0, 80) || null, deadline: dl.trim() || null, omschrijving: oms.trim().slice(0, 2000) || null })) { say('Taak aangepast.'); loadTaken(); }
+      };
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm(`De taak "${t.titel}" verwijderen?`)) return;
+        const { error } = await db.from('taken').delete().eq('id', t.id);
+        if (error) { say('Verwijderen lukte niet.', true); return; }
+        taken = taken.filter(x => x.id !== t.id); renderTaken();
+      };
+      acties.append(st, wijzig, del);
+      k.append(cb, tekst, acties);
+      return k;
+    }));
+    if (taken.length && !list.length) $('adm-taken').replaceChildren(el('p', 'adm-note', 'Geen taken die hierbij passen.'));
+  }
+  ['taak-zoek', 'taak-filter', 'taak-wie-filter'].forEach(id => $(id).addEventListener(id === 'taak-zoek' ? 'input' : 'change', renderTaken));
+  $('adm-taak-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget, knop = form.querySelector('button[type=submit]');
+    knop.disabled = true;
+    const { error } = await db.from('taken').insert({
+      titel: form.elements.titel.value.trim(), voor_wie: form.elements.voor_wie.value.trim() || null,
+      deadline: form.elements.deadline.value || null, omschrijving: form.elements.omschrijving.value.trim() || null,
+      door_naam: ($('adm-name').textContent || '').split(' · ')[0] || null
+    });
+    knop.disabled = false;
+    if (error) { say(/taken|does not exist|relation/i.test(error.message || '') ? 'Taak opslaan lukte niet. Is supabase-onderdeel17.sql uitgevoerd?' : 'Taak opslaan lukte niet.', true); return; }
+    say(`Taak "${form.elements.titel.value.trim()}" toegevoegd.`);
+    form.reset(); form.elements.titel.focus();
+    loadTaken();
   });
 
   // Bestanden: Word, Excel, PDF ... uploaden naar een afgeschermde opslagmap, of een link naar een online document (Google Docs, OneDrive ...)
