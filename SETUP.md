@@ -130,7 +130,9 @@ In **Beheer > Meetings** plannen jullie meetings. Iedereen die is uitgenodigd kr
    Komt de DM niet aan? Diegene moet in dezelfde server zitten als de bot, en bij die server **Privacyinstellingen > Directe berichten** aan hebben staan.
 5. Vercel > **Settings > Cron Jobs** laat de dagelijkse taak zien (`/api/meeting-herinnering`, elke dag om 8:00 UTC, dus 9:00 in de winter en 10:00 in de zomer). Daar kun je hem ook met **Run** meteen laten lopen.
 
-6. Melding in het Discord-kanaal bij een nieuwe, verplaatste of geannuleerde meeting: voer `supabase-onderdeel20.sql` uit (na onderdeel 9). Gaat via dezelfde webhook als de andere meldingen.
+6. Melding in het Discord-kanaal **meeting** bij een nieuwe, verplaatste of geannuleerde meeting: voer `supabase-onderdeel20.sql` uit (na onderdeel 9).
+   Maak in Discord bij het kanaal meeting een webhook (**Kanaal bewerken > Integraties > Webhooks > Nieuwe webhook > Webhook-URL kopiëren**) en voer uit:
+   `update public.discord_instellingen set meeting_webhook_url = 'JOUW-WEBHOOK-LINK' where id = 1;`
 
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
