@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261211-25">
+<link rel="stylesheet" href="style.css?v=20261215-1">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -63,6 +63,7 @@
         <button type="button" role="tab" data-tab="afspraken" aria-selected="false">Afspraken</button>
         <button type="button" role="tab" data-tab="spots" aria-selected="false">Spots</button>
         <button type="button" role="tab" data-tab="detective" aria-selected="false">Detective</button>
+        <button type="button" role="tab" data-tab="bestanden" aria-selected="false">Bestanden</button>
         <button type="button" role="tab" data-tab="overlays" aria-selected="false">Overlays</button>
         <button type="button" role="tab" data-tab="staff" aria-selected="false">Staff</button>
       </nav>
@@ -183,6 +184,35 @@
         </div>
       </section>
 
+      <section class="adm-panel" data-panel="bestanden" hidden>
+        <p class="adm-note">Zet hier documenten voor de organisatie neer, zoals titels, het plan van aanpak en de planning. Word, Excel, PowerPoint, PDF en CSV, maximaal 50 MB per bestand. Alleen beheerders (en staff bij wie Bestanden aanstaat) kunnen ze openen.</p>
+        <form class="adm-form adm-alleen-beheer" id="adm-bestand-form">
+          <label class="adm-bestand-kies">Bestand<input type="file" name="bestand" required accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.csv,.txt"></label>
+          <label>Titel<input type="text" name="titel" required maxlength="120" placeholder="bijvoorbeeld Plan van aanpak"></label>
+          <label>Soort<input type="text" name="soort" list="bestand-soorten" maxlength="60" value="Plan van aanpak"></label>
+          <label class="adm-bestand-oms">Omschrijving (optioneel)<input type="text" name="omschrijving" maxlength="1000"></label>
+          <button class="btn" type="submit">Uploaden</button>
+          <datalist id="bestand-soorten">
+            <option value="Plan van aanpak"></option>
+            <option value="Titels"></option>
+            <option value="Planning"></option>
+            <option value="Regels"></option>
+            <option value="Overig"></option>
+          </datalist>
+        </form>
+        <div class="adm-tools">
+          <input type="search" id="bestand-zoek" placeholder="Zoek op titel, soort of bestandsnaam" aria-label="Bestanden zoeken">
+          <select id="bestand-soort" aria-label="Soort"><option value="">Alle soorten</option></select>
+        </div>
+        <p class="adm-count" id="adm-bestanden-count"></p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Titel</th><th>Soort</th><th>Bestand</th><th>Geüpload</th><th></th></tr></thead>
+            <tbody id="adm-bestanden"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="adm-panel" data-panel="overlays" hidden>
         <p>Alle stream-overlays (intro, outro, 1 cam, 2 cams en game) met links voor OBS.</p>
         <a class="btn" href="overlay/index.html?pakket=organisatie" target="_blank" rel="noopener">Open overlays</a>
@@ -204,6 +234,6 @@
 <script src="config.js?v=20261211-6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js?v=20261211-10"></script>
-<script src="beheer.js?v=20261211-14"></script>
+<script src="beheer.js?v=20261215-1"></script>
 </body>
 </html>

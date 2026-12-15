@@ -104,6 +104,12 @@ Mensen typen in het kanaal detective de namen van wie volgens hen corrupted is (
 6. **Beheer > Detective** > **Gokken ophalen uit Discord**. Vink aan wie echt corrupted is; de uitslag (1 punt per goede naam) staat ernaast.
    Zet de bot-token nooit in de website of in GitHub.
 
+## 1k. Bestanden in Beheer (onderdeel 15)
+In **Beheer > Bestanden** zetten jullie documenten neer, zoals titels, het plan van aanpak en de planning (Word, Excel, PowerPoint, PDF of CSV, max 50 MB).
+1. Supabase > **SQL Editor**: voer `supabase-onderdeel15.sql` uit. Dit maakt de afgeschermde opslagmap `bestanden` en de lijst met titels aan.
+2. Klaar. Kies in **Beheer > Bestanden** een bestand, geef het een titel en soort, en klik op **Uploaden**. Met **Downloaden** open je het weer.
+3. Alleen beheerders kunnen uploaden en verwijderen. Staff ziet en downloadt de bestanden alleen als **Bestanden** voor diegene aanstaat in **Beheer > Staff**.
+
 ## 2. Website online (Vercel)
 1. Maak een account op vercel.com en log in met GitHub.
 2. Klik op **Add New > Project**, kies de repository `creator-corrupt` en klik op **Import**.

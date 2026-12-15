@@ -983,3 +983,9 @@ footer.foot{padding-bottom:84px}
 .adm-det-bericht{margin-top:6px;font-size:.82rem}
 .adm-det-bericht summary{cursor:pointer;color:var(--muted,#a99bc4)}
 .adm-det-bericht p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Beheer: bestanden */
+.adm-form input[type=file]{padding:6px 8px;max-width:280px}
+.adm-bestand-oms{flex:1;min-width:220px}
+.adm-bestand-oms input{width:100%}
+.adm-bestand-acties{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}

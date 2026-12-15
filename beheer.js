@@ -29,7 +29,7 @@
   // Rol: beheerders zien en doen alles; staff ziet alleen de onderdelen die een beheerder aanzet, en kan niets aanpassen
   let rol = 'beheer', rechten = new Set();
   const mag = r => rol === 'beheer' || rechten.has(r);
-  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['overlays', 'Overlays']];
+  const RECHTEN = [['overzicht', 'Overzicht'], ['aanmeldingen', 'Aanmeldingen'], ['opmerkingen', 'Opmerkingen'], ['afspraken', 'Afspraken'], ['spots', 'Spots'], ['detective', 'Detective'], ['bestanden', 'Bestanden'], ['overlays', 'Overlays']];
 
   async function show() {
     const { data: { session } } = await db.auth.getSession();
@@ -63,7 +63,7 @@
     const naam = rol === 'beheer' ? me.naam : staff.naam;
     $('adm-name').textContent = naam + (rol === 'staff' ? ' (staff)' : '') + ' · Twitch: ' + twitchNaam(session.user);
     $('adm-intro').textContent = rol === 'beheer'
-      ? 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots, staff en de stream-overlays.'
+      ? 'Hier zien jullie alles: aanmeldingen, opmerkingen, afspraken, spots, bestanden, staff en de stream-overlays.'
       : 'Je bent staff. Je ziet alleen wat de beheerders voor je hebben aangezet, en je kunt niets aanpassen.';
     if (!eerste) { say('Er staat nog niets voor je aan. Vraag een beheerder om onderdelen voor je aan te zetten.'); return; }
 
@@ -77,6 +77,7 @@
     if (mag('afspraken')) await loadTijden();
     if (mag('opmerkingen')) await loadOpmerkingen();
     if (mag('detective')) await loadDetective();
+    if (mag('bestanden')) await loadBestanden();
     if (rol === 'beheer') await loadStaff();
   }
 
@@ -259,6 +260,85 @@
     } catch { say('Ophalen lukte niet. Controleer je internetverbinding.', true); }
     knop.disabled = false; knop.textContent = 'Gokken ophalen uit Discord';
     loadDetective();
+  });
+
+  // Bestanden: Word, Excel, PDF ... uploaden naar een afgeschermde opslagmap, downloaden en verwijderen
+  let bestanden = [];
+  const fmtGrootte = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  async function loadBestanden() {
+    const { data, error } = await db.from('bestanden').select('*').order('geupload_op', { ascending: false });
+    if (error) { bestanden = []; $('adm-bestanden').replaceChildren(); $('adm-bestanden-count').textContent = 'Bestanden laden lukte niet. Is supabase-onderdeel15.sql uitgevoerd?'; return; }
+    bestanden = data || [];
+    const sel = $('bestand-soort'), was = sel.value;
+    const soorten = [...new Set(bestanden.map(b => b.soort))].sort((a, b) => a.localeCompare(b, 'nl'));
+    sel.replaceChildren(new Option('Alle soorten', ''), ...soorten.map(x => new Option(x, x)));
+    sel.value = soorten.includes(was) ? was : '';
+    renderBestanden();
+  }
+  function renderBestanden() {
+    const q = $('bestand-zoek').value.trim().toLowerCase(), soort = $('bestand-soort').value;
+    const list = bestanden.filter(b => (!soort || b.soort === soort) && (!q || [b.titel, b.soort, b.bestandsnaam, b.omschrijving].some(v => String(v || '').toLowerCase().includes(q))));
+    $('adm-bestanden-count').textContent = bestanden.length ? `${list.length} van ${bestanden.length} bestanden` : 'Nog geen bestanden geüpload.';
+    $('adm-bestanden').replaceChildren(...list.map(b => {
+      const tr = document.createElement('tr');
+      const titel = el('td'); titel.append(el('strong', null, b.titel)); if (b.omschrijving) titel.append(el('div', 'adm-sub', b.omschrijving));
+      const best = el('td'); best.append(el('span', null, b.bestandsnaam), el('div', 'adm-sub', fmtGrootte(b.grootte)));
+      const wanneer = el('td'); wanneer.append(el('span', null, fmtDate(b.geupload_op))); if (b.door_naam) wanneer.append(el('div', 'adm-sub', b.door_naam));
+      const acties = el('td'); const knoppen = el('div', 'adm-bestand-acties');
+      const open = el('button', 'btn btn-ghost', 'Downloaden'); open.type = 'button';
+      open.onclick = async () => {
+        open.disabled = true;
+        const { data, error } = await db.storage.from('bestanden').createSignedUrl(b.pad, 60, { download: b.bestandsnaam });
+        open.disabled = false;
+        if (error || !data) { say('Downloaden lukte niet.', true); return; }
+        const a = document.createElement('a'); a.href = data.signedUrl; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      const del = el('button', 'adm-del', 'Verwijder'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm(`"${b.titel}" (${b.bestandsnaam}) definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
+        del.disabled = true;
+        const { error } = await db.storage.from('bestanden').remove([b.pad]);
+        if (error) { del.disabled = false; say('Verwijderen lukte niet.', true); return; }
+        const r = await db.from('bestanden').delete().eq('id', b.id);
+        if (r.error) { del.disabled = false; say('Het bestand is weg, maar de regel in de lijst kon niet verwijderd worden.', true); return; }
+        say(`"${b.titel}" is verwijderd.`); loadBestanden();
+      };
+      knoppen.append(open, del); acties.append(knoppen);
+      tr.append(titel, el('td', null, b.soort), best, wanneer, acties);
+      return tr;
+    }));
+  }
+  $('bestand-zoek').addEventListener('input', renderBestanden);
+  $('bestand-soort').addEventListener('change', renderBestanden);
+  $('adm-bestand-form').querySelector('input[type=file]').addEventListener('change', e => {
+    const f = e.target.files[0], titel = e.target.form.elements.titel;
+    if (f && !titel.value.trim()) titel.value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 120);
+  });
+  $('adm-bestand-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget, f = form.elements.bestand.files[0];
+    if (!f) return;
+    if (f.size > 50 * 1048576) { say('Dit bestand is groter dan 50 MB.', true); return; }
+    const knop = form.querySelector('button[type=submit]'); knop.disabled = true; knop.textContent = 'Uploaden…';
+    const veilig = f.name.normalize('NFKD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-120) || 'bestand';
+    const pad = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '/' + veilig;
+    const up = await db.storage.from('bestanden').upload(pad, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+    if (up.error) {
+      knop.disabled = false; knop.textContent = 'Uploaden';
+      say(/bucket|not found/i.test(up.error.message || '') ? 'Uploaden lukte niet. Is supabase-onderdeel15.sql uitgevoerd?' : /mime|type/i.test(up.error.message || '') ? 'Dit soort bestand mag niet. Gebruik Word, Excel, PowerPoint, PDF of CSV.' : 'Uploaden lukte niet: ' + up.error.message, true);
+      return;
+    }
+    const naam = ($('adm-name').textContent || '').split(' · ')[0];
+    const { error } = await db.from('bestanden').insert({
+      titel: form.elements.titel.value.trim(), soort: form.elements.soort.value.trim() || 'Overig',
+      omschrijving: form.elements.omschrijving.value.trim() || null, pad, bestandsnaam: f.name.slice(-200), grootte: f.size, door_naam: naam || null
+    });
+    knop.disabled = false; knop.textContent = 'Uploaden';
+    if (error) { await db.storage.from('bestanden').remove([pad]); say('Opslaan in de lijst lukte niet.', true); return; }
+    say(`"${form.elements.titel.value.trim()}" is geüpload.`);
+    const soort = form.elements.soort.value; form.reset(); form.elements.soort.value = soort;
+    loadBestanden();
   });
 
   // Testmelding naar Discord (alleen beheerders)
