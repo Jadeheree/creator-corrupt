@@ -1157,3 +1157,4 @@ footer.foot{padding-bottom:84px}
 .nieuws-video-rij{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 .nieuws-video-rij .nieuws-videos{max-width:none}
 @media(max-width:900px){.nieuws-video-rij{grid-template-columns:1fr}.nieuws-video-rij section+section .nieuws-kop{margin-top:16px}}
+.aan-regels-akkoord{margin:16px 0 0;padding:12px 14px;background:rgba(139,77,255,.12);border-left:3px solid var(--purple-500)}
