@@ -47,15 +47,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .brand-icon{width:34px;height:34px;flex:none;object-fit:contain;filter:drop-shadow(0 0 8px rgba(139,77,255,.55));transition:transform .25s}
 .brand:hover .brand-icon{transform:rotate(-6deg) scale(1.08)}
 .nav{display:flex;gap:2px;align-items:center}
-.nav a{font:600 .95rem var(--body);text-decoration:none;color:var(--muted);padding:8px 12px}
+.nav a{font:600 .95rem var(--body);text-decoration:none;color:var(--muted);padding:8px 10px;white-space:nowrap}
 .nav a:hover{color:var(--ink)}
 .nav a:not(.nav-cta){position:relative}
 .nav a[aria-current="page"]:not(.nav-cta){color:var(--ink)}
-.nav a[aria-current="page"]:not(.nav-cta)::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:var(--purple-500);box-shadow:0 0 10px rgba(139,77,255,.8)}
-@media(max-width:940px){.nav a[aria-current="page"]:not(.nav-cta)::after{left:4px;right:auto;width:24px;bottom:6px}}
+.nav a[aria-current="page"]:not(.nav-cta)::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:var(--purple-500);box-shadow:0 0 10px rgba(139,77,255,.8)}
+@media(max-width:1080px){.nav a[aria-current="page"]:not(.nav-cta)::after{left:4px;right:auto;width:24px;bottom:6px}}
 .nav .nav-cta{color:#fff;margin-left:10px}
 .menu{display:none;font:600 1rem var(--body);background:none;color:var(--ink);border:1px solid var(--line-2);padding:6px 14px;cursor:pointer}
-@media(max-width:940px){
+@media(max-width:1080px){
   .menu{display:block}
   .nav{display:none;position:absolute;top:67px;left:0;right:0;flex-direction:column;align-items:stretch;background:rgba(7,5,11,.97);border-bottom:1px solid var(--line);padding:8px 16px 16px}
   .nav.open{display:flex}
@@ -603,7 +603,7 @@ footer.foot{padding-bottom:84px}
 .nav .nav-login:hover{border-color:var(--purple-500);background:rgba(139,77,255,.18)}
 .nav .nav-login svg{color:#b48bff}
 .nav .nav-login img{width:22px;height:22px;object-fit:cover;border:1px solid var(--purple-500)}
-@media(max-width:940px){.nav .nav-login{margin:14px 0 0;justify-content:center;padding:12px}}
+@media(max-width:1080px){.nav .nav-login{margin:14px 0 0;justify-content:center;padding:12px}}
 
 /* Stap 2: regels en akkoord */
 .aan-regels-wrap{display:grid;gap:8px}
@@ -1126,3 +1126,8 @@ footer.foot{padding-bottom:84px}
 .nieuws-video{margin:0}.nieuws-video figcaption{margin-top:8px;color:var(--muted)}
 .sectie-link{margin:22px 0 0}.sectie-link a{font-weight:600;color:var(--purple-300)}
 @media(max-width:900px){.nieuws-lijst{grid-template-columns:1fr}}
+.nieuws-home{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start}
+.nieuws-lijst-kolom{grid-template-columns:1fr}
+.nieuws-video-label{margin:0 0 10px;font:600 .75rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--purple-300)}
+.nieuws-video-titel{margin:10px 0 0;color:var(--ink);font-weight:600}
+@media(max-width:900px){.nieuws-home{grid-template-columns:1fr}}

@@ -1,5 +1,5 @@
 // Nieuws en video's van Creator Corrupt.
-// Nieuw bericht? Zet het BOVENAAN in de lijst. De homepage toont automatisch de nieuwste drie.
+// Nieuw bericht? Zet het BOVENAAN in de lijst. De homepage toont automatisch de nieuwste twee.
 // datum: jjjj-mm-dd. link: mag leeg zijn. youtube: het stukje na watch?v= (mag leeg zijn).
 const CC_NIEUWS = [
   { datum: '2026-12-23', titel: 'De datum is bekend',
@@ -10,7 +10,10 @@ const CC_NIEUWS = [
     link: 'https://www.instagram.com/creatorcorrupt', linktekst: 'Naar Instagram' },
 ];
 
-// Video's op de nieuwspagina, nieuwste bovenaan.
+// De trailer: zet hier het YouTube-ID (het stukje na watch?v=). Leeg = "Trailer komt binnenkort".
+const CC_TRAILER = '';
+
+// Video's op de nieuwspagina, nieuwste bovenaan. De nieuwste staat ook op de homepage.
 const CC_VIDEOS = [
   // { titel: 'Uitlegvideo', youtube: 'abc123XYZ' },
 ];
@@ -26,8 +29,21 @@ const CC_VIDEOS = [
       (n.link ? '<a href="' + esc(n.link) + '"' + (extern ? ' target="_blank" rel="noopener"' : '') + '>' + esc(n.linktekst || 'Lees meer') + ' &rarr;</a>' : '') +
       '</article>';
   };
+  const embed = (id, titel) => '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '" title="' + esc(titel) + '" allowfullscreen loading="lazy"></iframe></div>';
+  const leeg = (kop, sub) => '<div class="video"><div class="video-placeholder"><span class="play" aria-hidden="true"></span><strong>' + kop + '</strong><span>' + sub + '</span></div></div>';
+  const trailer = () => CC_TRAILER ? embed(CC_TRAILER, 'Trailer Creator Corrupt') : leeg('Trailer komt binnenkort', 'Houd deze pagina in de gaten.');
+  // homepage: nieuwste video, anders de trailer
+  const vidHome = document.getElementById('nieuws-video-home');
+  if (vidHome) {
+    const v = CC_VIDEOS[0];
+    vidHome.innerHTML = v
+      ? '<p class="nieuws-video-label">Laatste video</p>' + embed(v.youtube, v.titel) + '<p class="nieuws-video-titel">' + esc(v.titel) + '</p>'
+      : '<p class="nieuws-video-label">Trailer</p>' + trailer();
+  }
+  const trailerEl = document.getElementById('nieuws-trailer');
+  if (trailerEl) trailerEl.innerHTML = trailer();
   const home = document.getElementById('nieuws-laatste');
-  if (home) home.innerHTML = CC_NIEUWS.slice(0, 3).map(kaart).join('') || '<p class="nieuws-leeg">Nog geen nieuws.</p>';
+  if (home) home.innerHTML = CC_NIEUWS.slice(0, 2).map(kaart).join('') || '<p class="nieuws-leeg">Nog geen nieuws.</p>';
   const alles = document.getElementById('nieuws-alles');
   if (alles) alles.innerHTML = CC_NIEUWS.map(kaart).join('') || '<p class="nieuws-leeg">Nog geen nieuws.</p>';
   const vids = document.getElementById('nieuws-videos');
