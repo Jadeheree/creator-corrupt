@@ -148,6 +148,9 @@ Vercel > je project > **Settings > Domains** > voeg je domein toe en volg de sta
 Draait de site op Vercel, dan kun je GitHub Pages uitzetten zodat er niet twee versies online staan:
 GitHub > repository > **Settings > Pages** > **Unpublish site** (of vraag Claude).
 
+## Logboek: 22 dagen
+Het event duurt 22 dagen (zondag 7 t/m zondag 28 februari 2027). Plak `supabase-onderdeel22.sql` in Supabase > SQL Editor en klik op **Run**, dan kun je in het logboek ook dag 22 invullen.
+
 ## Gevonden worden in Google
 De site heeft een `sitemap.xml`, `robots.txt`, vaste adressen (canonical), een deelafbeelding (`img/delen.png`) en gegevens over Creator Corrupt voor Google. Alles gaat uit van **https://www.creatorcorrupt.com**.
 1. Zorg dat het domein werkt (zie hoofdstuk 3) en zet in Vercel > **Settings > Domains** `creatorcorrupt.com` op **Redirect to www.creatorcorrupt.com**. Laat ook het `.vercel.app`-adres doorsturen naar www.creatorcorrupt.com als Vercel dat aanbiedt.

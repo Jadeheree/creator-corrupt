@@ -6,7 +6,7 @@
   const boek = document.getElementById('lb-boek');
   if (!boek) return;
 
-  const DAGEN = 21, PER_PAGINA = 60, MAX_TEKST = 500;
+  const DAGEN = 22, PER_PAGINA = 60, MAX_TEKST = 500;
   const cfg = window.CC_CONFIG || {};
   const $ = id => document.getElementById(id);
   const msg = $('lb-msg');
