@@ -1153,3 +1153,7 @@ footer.foot{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){.nr-dia{transition:none;transform:none}.nr-tijd{display:none}}
 @media(max-width:900px){.nieuws-roteer{margin-top:0}.nr-dia{padding:22px 20px 14px}.nr-bediening{padding:0 20px 16px}.nr-dia h3{font-size:1.3rem}}
 @media(pointer:coarse){.nr-pijl{width:44px;height:44px}.nr-punt{width:16px;height:16px}}
+.nieuws-kop-eerst{margin-top:0}
+.nieuws-video-rij{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.nieuws-video-rij .nieuws-videos{max-width:none}
+@media(max-width:900px){.nieuws-video-rij{grid-template-columns:1fr}.nieuws-video-rij section+section .nieuws-kop{margin-top:16px}}
