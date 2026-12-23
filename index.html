@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223-3">
+<link rel="stylesheet" href="style.css?v=20261223-4">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -38,6 +38,7 @@
       <a href="index.html" aria-current="page">Home</a>
       <a href="hoe-werkt-het.html">Hoe werkt het?</a>
       <a href="deelnemers.html">Deelnemers</a>
+      <a href="nieuws.html">Nieuws</a>
       <a href="logboek.html">Logboek</a>
       <a href="regels.html">Regels</a>
       <a href="aanmelden.html" class="nav-cta">Aanmelden</a>
@@ -51,7 +52,7 @@
   <section id="intro" class="hero">
     <div class="wrap hero-inner">
       <div class="hero-logo">
-        <img src="img/logo.png" alt="Creator Corrupt" width="362" height="190">
+        <img src="img/logo.png?v=2" alt="Creator Corrupt" width="464" height="201">
         <div class="logo-shadow" aria-hidden="true"></div>
       </div>
       <p class="eyebrow">Minecraft Java Edition</p>
@@ -61,6 +62,40 @@
         <a class="btn" href="aanmelden.html">Aanmelden</a>
         <a class="btn btn-ghost" href="hoe-werkt-het.html">Hoe werkt het?</a>
       </div>
+    </div>
+  </section>
+
+  <!-- CORRUPTED -->
+  <section id="corrupted" class="section">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Het concept</p>
+        <h2>Corrupted tegen creators</h2>
+        <p>60 creators spelen drie weken samen op één server. <strong>15 van hen zijn in het geheim corrupted.</strong> Niemand weet wie, en dat moet zo blijven.</p>
+      </header>
+      <div class="sides">
+        <div class="side side-corrupt">
+          <h3>Corrupted</h3>
+          <p>Tijdens events proberen de corrupted in de drukte ongemerkt te winnen. Hoe beter zij een event spelen, hoe verder de corruption zich verspreidt.</p>
+        </div>
+        <div class="side side-survive">
+          <h3>Creators</h3>
+          <p>De creators spelen de events zo goed mogelijk en moeten kiezen wie ze vertrouwen, zodat de corruption niet verder kan groeien.</p>
+        </div>
+      </div>
+      <p class="sectie-link"><a href="hoe-werkt-het.html">Lees hoe het werkt &rarr;</a></p>
+    </div>
+  </section>
+
+  <!-- LAATSTE NIEUWS -->
+  <section id="nieuws" class="section">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Nieuws</p>
+        <h2>Laatste nieuws</h2>
+      </header>
+      <div class="nieuws-lijst" id="nieuws-laatste"></div>
+      <p class="sectie-link"><a href="nieuws.html">Klik hier voor meer nieuws en video's &rarr;</a></p>
     </div>
   </section>
 
@@ -95,7 +130,7 @@
 
       <div class="team">
         <a class="member" href="https://www.twitch.tv/bintje__" target="_blank" rel="noopener">
-          <div class="frame"><div class="avatar avatar-photo"><img src="img/bintje.jpg" alt="Bintje" width="186" height="178"></div></div>
+          <div class="frame"><div class="avatar avatar-photo"><img src="img/bintje.jpg?v=2" alt="Bintje" width="186" height="178"></div></div>
           <span class="plaque"><span>BINTJE__</span></span>
           <span class="member-role">Organisatie &middot; Twitch<br><strong>Maker van het concept</strong></span>
         </a>
@@ -114,6 +149,7 @@
       <p class="eyebrow">Lees verder</p>
       <nav class="more-links" aria-label="Lees verder">
         <a class="reveal" href="hoe-werkt-het.html">Hoe werkt het? <b aria-hidden="true">&rarr;</b></a>
+        <a class="reveal" href="nieuws.html">Nieuws <b aria-hidden="true">&rarr;</b></a>
         <a class="reveal" href="deelnemers.html">Deelnemers <b aria-hidden="true">&rarr;</b></a>
         <a class="reveal" href="logboek.html">Logboek <b aria-hidden="true">&rarr;</b></a>
         <a class="reveal" href="regels.html">Regels <b aria-hidden="true">&rarr;</b></a>
@@ -156,6 +192,7 @@
 </footer>
 
 <script src="deelnemers.js?v=20261211-9"></script>
+<script src="nieuws.js?v=1"></script>
 <script src="script.js?v=20261215-2"></script>
 </body>
 </html>
