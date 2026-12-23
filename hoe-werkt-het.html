@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261215-6">
+<link rel="stylesheet" href="style.css?v=20261223-1">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -59,6 +59,7 @@
         <a href="#kort">In het kort</a>
         <a href="#concept">Het concept</a>
         <a href="#verloop">De drie weken</a>
+        <a href="#tijdlijn">Tijdlijn</a>
         <a href="#stemmen">Stemmen</a>
         <a href="#regels">Regels</a>
       </nav>
@@ -146,6 +147,43 @@
         <span class="special-tag">Elke week</span>
         <p><strong>Special event.</strong> Elke week is er een special event. Let goed op in de server, want daar vind je hints over wat er gaat komen.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- TIJDLIJN -->
+  <section id="tijdlijn" class="section">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Tijdlijn</p>
+        <h2>De drie weken op een rij</h2>
+        <p>21 dagen, zes stemrondes, drie special events en één finale.</p>
+      </header>
+
+      <ul class="tl-legenda" aria-label="Uitleg van de kleuren">
+        <li class="start">Start</li>
+        <li class="stem">Stemronde</li>
+        <li class="spec">Special event (elke week)</li>
+        <li class="finale">Finale</li>
+      </ul>
+
+      <div class="tl-weken">
+        <article class="tl-week">
+          <header><span class="tl-nr">Week 1</span><h3>Het begin</h3><span class="tl-bereik">Dag 1 – 7</span></header>
+          <ol class="tl-dagen" aria-label="Dagen van week 1"><li class="tl-dag start"><span>1</span><em>start</em></li><li class="tl-dag"><span>2</span></li><li class="tl-dag stem"><span>3</span><em>stemronde</em></li><li class="tl-dag"><span>4</span></li><li class="tl-dag"><span>5</span></li><li class="tl-dag stem"><span>6</span><em>stemronde</em></li><li class="tl-dag"><span>7</span></li></ol>
+          <ol class="tl-lijst"><li class="tl-item start"><span class="tl-wanneer">Dag 1</span><strong>De start</strong><p>Zaterdagavond gaat de server open. Iedereen spawnt op een eigen plek en ontdekt zijn rol.</p></li><li class="tl-item stem"><span class="tl-wanneer">Dag 3</span><strong>Eerste stemronde</strong><p>Drie creators gaan eruit.</p></li><li class="tl-item stem"><span class="tl-wanneer">Dag 6</span><strong>Stemronde</strong><p>Drie creators gaan eruit.</p></li><li class="tl-item spec"><span class="tl-wanneer">Deze week</span><strong>Special event</strong><p>Let goed op in de server: daar vind je hints over wat er komt.</p></li></ol>
+        </article>
+        <article class="tl-week">
+          <header><span class="tl-nr">Week 2</span><h3>Het wantrouwen</h3><span class="tl-bereik">Dag 8 – 14</span></header>
+          <ol class="tl-dagen" aria-label="Dagen van week 2"><li class="tl-dag"><span>8</span></li><li class="tl-dag stem"><span>9</span><em>stemronde</em></li><li class="tl-dag"><span>10</span></li><li class="tl-dag"><span>11</span></li><li class="tl-dag stem"><span>12</span><em>stemronde</em></li><li class="tl-dag"><span>13</span></li><li class="tl-dag"><span>14</span></li></ol>
+          <ol class="tl-lijst"><li class="tl-item stem"><span class="tl-wanneer">Dag 9</span><strong>Stemronde</strong><p>Drie creators gaan eruit.</p></li><li class="tl-item stem"><span class="tl-wanneer">Dag 12</span><strong>Stemronde</strong><p>Drie creators gaan eruit.</p></li><li class="tl-item spec"><span class="tl-wanneer">Deze week</span><strong>Special event</strong><p>Let goed op in de server: daar vind je hints over wat er komt.</p></li></ol>
+        </article>
+        <article class="tl-week">
+          <header><span class="tl-nr">Week 3</span><h3>Naar de finale</h3><span class="tl-bereik">Dag 15 – 21</span></header>
+          <ol class="tl-dagen" aria-label="Dagen van week 3"><li class="tl-dag stem"><span>15</span><em>stemronde</em></li><li class="tl-dag"><span>16</span></li><li class="tl-dag"><span>17</span></li><li class="tl-dag stem"><span>18</span><em>stemronde</em></li><li class="tl-dag"><span>19</span></li><li class="tl-dag"><span>20</span></li><li class="tl-dag finale"><span>21</span><em>finale</em></li></ol>
+          <ol class="tl-lijst"><li class="tl-item stem"><span class="tl-wanneer">Dag 15</span><strong>Stemronde</strong><p>Drie creators gaan eruit.</p></li><li class="tl-item stem"><span class="tl-wanneer">Dag 18</span><strong>Laatste stemronde</strong><p>Drie creators gaan eruit.</p></li><li class="tl-item spec"><span class="tl-wanneer">Deze week</span><strong>Special event</strong><p>Let goed op in de server: daar vind je hints over wat er komt.</p></li><li class="tl-item finale"><span class="tl-wanneer">Dag 21</span><strong>De finale</strong><p>Corrupted tegen creators. Hoe die werkt, hoor je pas als je er bent.</p></li></ol>
+        </article>
+      </div>
+      <p class="tl-noot">Het precieze moment van de special events verklappen we niet. Dit is het concept zoals het nu is; onderdelen kunnen nog veranderen.</p>
     </div>
   </section>
 
