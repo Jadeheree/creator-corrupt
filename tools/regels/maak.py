@@ -104,7 +104,7 @@ for d in DOCS:
         </div>
       </div>
       <details class="regels-lees">
-        <summary>Lees {d["titel"].lower()} hier, zonder te downloaden</summary>
+        <summary>Lees {d["titel"].lower()} hier</summary>
         <div class="aan-regels regels-lees-tekst">
 {secties_web(d, "          ")}        </div>
       </details>
