@@ -148,6 +148,14 @@ Vercel > je project > **Settings > Domains** > voeg je domein toe en volg de sta
 Draait de site op Vercel, dan kun je GitHub Pages uitzetten zodat er niet twee versies online staan:
 GitHub > repository > **Settings > Pages** > **Unpublish site** (of vraag Claude).
 
+## Gevonden worden in Google
+De site heeft een `sitemap.xml`, `robots.txt`, vaste adressen (canonical), een deelafbeelding (`img/delen.png`) en gegevens over Creator Corrupt voor Google. Alles gaat uit van **https://www.creatorcorrupt.com**.
+1. Zorg dat het domein werkt (zie hoofdstuk 3) en zet in Vercel > **Settings > Domains** `creatorcorrupt.com` op **Redirect to www.creatorcorrupt.com**. Laat ook het `.vercel.app`-adres doorsturen naar www.creatorcorrupt.com als Vercel dat aanbiedt.
+2. Ga naar https://search.google.com/search-console, klik op **Property toevoegen** > **Domein**, vul `creatorcorrupt.com` in en zet het TXT-record dat Google geeft bij je domeinpartij.
+3. Ga in Search Console naar **Sitemaps**, vul `sitemap.xml` in en klik op **Indienen**.
+4. Ga naar **URL-inspectie**, vul `https://www.creatorcorrupt.com/` in en klik op **Indexering aanvragen**. Doe dit ook voor `/hoe-werkt-het`.
+5. Google heeft meestal een paar dagen tot twee weken nodig. Links naar de site vanaf Instagram, TikTok, Twitch en YouTube helpen om sneller en hoger gevonden te worden.
+
 ## Regels-PDF aanpassen
 Het bronbestand staat buiten GitHub: `Desktop\Jadehere\Creator Corrupt\regels-bron.html`.
 Na een wijziging moet `regels.pdf` opnieuw gemaakt worden. Verhoog dan ook `voorwaardenVersie` in `config.js`,

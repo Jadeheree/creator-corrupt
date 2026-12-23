@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /beheer
+Disallow: /overlay/
+Disallow: /api/
+
+Sitemap: https://www.creatorcorrupt.com/sitemap.xml
