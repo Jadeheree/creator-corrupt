@@ -622,8 +622,8 @@ footer.foot{padding-bottom:84px}
 .aan-limieten td{padding:5px 10px;border-bottom:1px solid var(--line)}
 .aan-limieten td:last-child{color:var(--purple-300);text-align:right}
 .aan-regels-eind{margin:18px 0 0;font:600 .8rem var(--mono);letter-spacing:.1em;color:var(--muted);text-align:center;text-transform:uppercase}
-#regels-hint{margin:0}
-#regels-hint.ok{color:#8ff0b0}
+.regels-hint{margin:0}
+.regels-hint.ok{color:#8ff0b0}
 .aan-akkoord input:disabled + span{opacity:.55}
 .aan-summary[data-status="geaccepteerd"] dd:first-of-type{color:#8ff0b0}
 .aan-summary[data-status="nieuw"] dd:first-of-type{color:var(--gold-hi)}
@@ -1158,3 +1158,20 @@ footer.foot{padding-bottom:84px}
 .nieuws-video-rij .nieuws-videos{max-width:none}
 @media(max-width:900px){.nieuws-video-rij{grid-template-columns:1fr}.nieuws-video-rij section+section .nieuws-kop{margin-top:16px}}
 .aan-regels-akkoord{margin:16px 0 0;padding:12px 14px;background:rgba(139,77,255,.12);border-left:3px solid var(--purple-500)}
+
+/* twee documenten: voorwaarden en privacy, en spelregels */
+.aan-regels-wrap+.aan-regels-wrap{margin-top:22px}
+.aan-regels-wrap .aan-akkoord{margin-top:4px}
+.aan-doc-nr{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;font:700 .8rem var(--mono);color:#fff;background:var(--purple-700);border:2px solid #000;vertical-align:2px}
+.aan-doc-links{display:flex;gap:14px;font-size:.9rem}
+.aan-doc-links a{color:var(--purple-300)}
+.regels-doc+.regels-doc{margin-top:28px}
+.download-knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.regels-lees{margin-top:10px;border:1px solid var(--line-2);background:rgba(7,5,11,.55)}
+.regels-lees summary{cursor:pointer;padding:14px 18px;font-weight:600;color:var(--purple-300);list-style:none;display:flex;align-items:center;gap:10px}
+.regels-lees summary::-webkit-details-marker{display:none}
+.regels-lees summary::before{content:"";width:0;height:0;border:6px solid transparent;border-left-color:currentColor;transition:transform .2s;transform-origin:25% 50%}
+.regels-lees[open] summary::before{transform:rotate(90deg)}
+.regels-lees-tekst{max-height:none;border:0;border-top:1px solid var(--line-2);background:none}
+.regels-lees{max-width:680px}
+@media(max-width:560px){.download-knoppen{width:100%}.download-knoppen .btn{flex:1}}

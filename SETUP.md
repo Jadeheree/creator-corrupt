@@ -149,7 +149,7 @@ Draait de site op Vercel, dan kun je GitHub Pages uitzetten zodat er niet twee v
 GitHub > repository > **Settings > Pages** > **Unpublish site** (of vraag Claude).
 
 ## Logboek: 22 dagen
-Het event duurt 22 dagen (zondag 7 t/m zondag 28 februari 2027). Plak `supabase-onderdeel22.sql` in Supabase > SQL Editor en klik op **Run**, dan kun je in het logboek ook dag 22 invullen.
+Het event duurt 22 dagen (zondag 7 t/m zondag 28 februari 2027). Plak `supabase-onderdeel22.sql` in Supabase > SQL Editor en klik op **Run**. Dit maakt het logboek compleet aan (ook als onderdeel 7, 8 en 12 nooit zijn gedraaid), met dag 1 t/m 22.
 
 ## Gevonden worden in Google
 De site heeft een `sitemap.xml`, `robots.txt`, vaste adressen (canonical), een deelafbeelding (`img/delen.png`) en gegevens over Creator Corrupt voor Google. Alles gaat uit van **https://www.creatorcorrupt.com**.
@@ -159,10 +159,12 @@ De site heeft een `sitemap.xml`, `robots.txt`, vaste adressen (canonical), een d
 4. Ga naar **URL-inspectie**, vul `https://www.creatorcorrupt.com/` in en klik op **Indexering aanvragen**. Doe dit ook voor `/hoe-werkt-het`.
 5. Google heeft meestal een paar dagen tot twee weken nodig. Links naar de site vanaf Instagram, TikTok, Twitch en YouTube helpen om sneller en hoger gevonden te worden.
 
-## Regels-PDF aanpassen
-Het bronbestand staat buiten GitHub: `Desktop\Jadehere\Creator Corrupt\regels-bron.html`.
-Na een wijziging moet `regels.pdf` opnieuw gemaakt worden. Verhoog dan ook `voorwaardenVersie` in `config.js`,
-zodat je bij elke aanmelding ziet met welke versie iemand akkoord ging.
+## Voorwaarden en spelregels aanpassen
+Er zijn twee documenten: `voorwaarden.pdf` (voorwaarden en privacy) en `spelregels.pdf`. De tekst staat op één plek: `tools/regels/inhoud.py`.
+1. Pas de tekst aan in `tools/regels/inhoud.py` en zet `VERSIE` op de datum van vandaag.
+2. Draai `python3 tools/regels/maak.py`. Dat maakt beide PDF's opnieuw en zet dezelfde tekst op de aanmeldpagina en de pagina Regels.
+3. Verhoog `voorwaardenVersie` in `config.js`, zodat je bij elke aanmelding ziet met welke versie iemand akkoord ging.
+4. Draai één keer `supabase-onderdeel23.sql` in Supabase: daarmee wordt ook het aparte akkoord op de spelregels opgeslagen.
 
 ## Let op
 - De anon key in `config.js` is bedoeld om openbaar te zijn. De beveiliging zit in de regels in `supabase.sql`:

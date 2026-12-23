@@ -224,15 +224,17 @@
     velden.forEach(f => f.classList.toggle('invalid', !f.checkValidity()));
     const fout = velden.find(f => !f.checkValidity());
     if (fout) { formZeg('Vul alle verplichte velden goed in.', true); fout.focus(); return; }
-    if (!form.regels.checked) {
-      formZeg(form.regels.disabled ? 'Lees eerst de regels en voorwaarden en geef daarna akkoord.' : 'Geef akkoord op de regels en voorwaarden.', true);
-      (form.regels.disabled ? $('aan-regels') : form.regels).focus();
+    const nietAkkoord = DOCS.find(d => !form[d.id].checked);
+    if (nietAkkoord) {
+      const v = form[nietAkkoord.id], titel = nietAkkoord.titel;
+      formZeg(v.disabled ? `Lees eerst ${titel} tot het einde en geef daarna akkoord.` : `Geef akkoord op ${titel}.`, true);
+      (v.disabled ? nietAkkoord.box : v).focus();
       return;
     }
     if (form.website.value) { formZeg('Bedankt! Je aanmelding is binnen.'); return; }   // spambot
 
     const knop = form.querySelector('button[type=submit]'); knop.disabled = true;
-    const { error } = await db.from('aanmeldingen').insert({
+    const rij = {
       naam: form.naam.value.trim(),
       minecraft: form.minecraft.value.trim(),
       discord: form.discord.value.trim(),
@@ -243,9 +245,16 @@
       andere_smp: form.andere_smp.checked,
       andere_smp_naam: form.andere_smp.checked ? form.andere_smp_naam.value.trim() : null,
       socials: socialsNieuw.waarden(),
-      voorwaarden_akkoord: form.regels.checked,
+      voorwaarden_akkoord: form.voorwaarden.checked,
+      spelregels_akkoord: form.spelregels.checked,
       voorwaarden_versie: cfg.voorwaardenVersie || ''
-    });
+    };
+    let { error } = await db.from('aanmeldingen').insert(rij);
+    // Is onderdeel 23 nog niet gedraaid, dan bestaat de kolom spelregels_akkoord nog niet: zonder die kolom opnieuw proberen
+    if (error && /spelregels_akkoord/.test((error.message || '') + (error.details || ''))) {
+      const { spelregels_akkoord, ...zonder } = rij;
+      ({ error } = await db.from('aanmeldingen').insert(zonder));
+    }
     knop.disabled = false;
     if (error) {
       const m = (error.message || '') + ' ' + (error.details || '');
@@ -265,29 +274,38 @@
   });
   form.addEventListener('input', e => e.target.classList.remove('invalid'));
 
-  // Regels: akkoord geven kan pas als je tot het einde hebt gescrold
-  const regelsBox = $('aan-regels');
+  // Voorwaarden en spelregels: per document kan akkoord geven pas als je tot het einde hebt gescrold
+  const DOCS = [...form.querySelectorAll('.aan-regels-wrap[data-doc]')].map(wrap => ({
+    id: wrap.dataset.doc, wrap,
+    titel: wrap.querySelector('h4').lastChild.textContent.trim().toLowerCase(),
+    box: wrap.querySelector('.aan-regels'), hint: wrap.querySelector('.regels-hint'), status: wrap.querySelector('.regel-status')
+  }));
   function regelsGelezen() {
-    if (!form.regels.disabled || !regelsBox.offsetParent || !regelsBox.scrollHeight) return;   // alleen als de regels echt te zien zijn
-    if (regelsBox.scrollTop + regelsBox.clientHeight >= regelsBox.scrollHeight - 24) {
-      form.regels.disabled = false;
-      $('regels-hint').textContent = 'Je hebt de regels gelezen. Zet het vinkje hieronder om akkoord te geven.';
-      $('regels-hint').classList.add('ok');
-    }
-    regelStatus();
+    DOCS.forEach(d => {
+      const v = form[d.id];
+      if (v.disabled && d.box.offsetParent && d.box.scrollHeight && d.box.scrollTop + d.box.clientHeight >= d.box.scrollHeight - 24) {
+        v.disabled = false;
+        d.hint.textContent = 'Gelezen. Zet het vinkje hieronder om akkoord te geven.';
+        d.hint.classList.add('ok');
+      }
+      regelStatus(d);
+    });
   }
-  regelsBox.addEventListener('scroll', regelsGelezen, { passive: true });
-  form.regels.addEventListener('change', regelStatus);
-  function regelStatus() {
-    const s = form.regels.disabled ? 'lezen' : form.regels.checked ? 'akkoord' : 'gelezen';
+  function regelStatus(d) {
+    const v = form[d.id];
+    const s = v.disabled ? 'lezen' : v.checked ? 'akkoord' : 'gelezen';
     const volg = ['lezen', 'gelezen', 'akkoord'], i = volg.indexOf(s);
-    document.querySelectorAll('#regel-status li').forEach((li, k) => {
+    d.status.querySelectorAll('li').forEach((li, k) => {
       li.classList.toggle('klaar', k < i || (s === 'akkoord' && k === i));
       li.classList.toggle('nu', k === i && s !== 'akkoord');
     });
-    $('regel-status').dataset.s = s;
+    d.status.dataset.s = s;
   }
-  regelStatus();
+  DOCS.forEach(d => {
+    d.box.addEventListener('scroll', regelsGelezen, { passive: true });
+    form[d.id].addEventListener('change', () => regelStatus(d));
+    regelStatus(d);
+  });
   new MutationObserver(regelsGelezen).observe(form, { attributes: true, attributeFilter: ['hidden'] });
 
   // ---------- introductiecall (na acceptatie) ----------

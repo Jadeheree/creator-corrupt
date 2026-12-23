@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
-<link rel="stylesheet" href="style.css?v=20261223-11">
+<link rel="stylesheet" href="style.css?v=20261223-12">
 </head>
 <body>
 <canvas id="cave" aria-hidden="true"></canvas>
@@ -118,117 +118,138 @@
           <button type="button" class="btn btn-ghost soc-plus">+ Social toevoegen</button>
         </fieldset>
 
-        <section class="aan-regels-wrap" aria-labelledby="regels-t">
+        <!-- REGELS:BEGIN -->
+        <div class="aan-let-op" role="note">
+          <strong>Echt, echt, echt belangrijk: lees dit helemaal!</strong>
+          <p>Deze regels komen later terug, dus zorg dat je ze goed kent. Lees beide documenten tot het einde. Daarna kun je per document akkoord geven.</p>
+        </div>
+        <section class="aan-regels-wrap" data-doc="voorwaarden" aria-labelledby="regels-t-voorwaarden">
           <div class="aan-regels-head">
-            <h4 id="regels-t">Regels en voorwaarden</h4>
-            <a href="regels.pdf?v=20261223" download="Creator Corrupt - Regels en voorwaarden.pdf">Download als PDF</a>
+            <h4 id="regels-t-voorwaarden"><span class="aan-doc-nr">1</span>Voorwaarden en privacy</h4>
+            <span class="aan-doc-links"><a href="voorwaarden.pdf?v=20261223" target="_blank" rel="noopener">Bekijken</a><a href="voorwaarden.pdf?v=20261223" download="Creator Corrupt - Voorwaarden en privacy.pdf">Download</a></span>
           </div>
-          <div class="aan-let-op" role="note">
-            <strong>Echt, echt, echt belangrijk: lees dit helemaal!</strong>
-            <p>Deze regels komen later terug, dus zorg dat je ze goed kent. Neem er rustig de tijd voor voordat je akkoord geeft.</p>
-          </div>
-          <ol class="regel-status" id="regel-status" aria-label="Status regels">
+          <ol class="regel-status" aria-label="Status voorwaarden en privacy">
             <li data-s="lezen">Lezen</li>
             <li data-s="gelezen">Gelezen</li>
             <li data-s="akkoord">Akkoord</li>
           </ol>
-          <div class="aan-regels" id="aan-regels" tabindex="0" aria-label="Regels en voorwaarden, scrollbaar">
-          <p class="intro">Dit document geldt voor iedereen die zich aanmeldt voor of meedoet aan Creator Corrupt. Creator Corrupt wordt georganiseerd door Jade (jadeheree) en Bintje (bintje__), hierna “de organisatie”. Door je aan te melden ga je akkoord met alles hieronder.</p>
-
-          <h4><span>1</span>Het event</h4>
-          <ul>
-            <li>Creator Corrupt is een Minecraft-event op <b>Minecraft Java Edition</b> van <b>zondag 7 tot en met zondag 28 februari 2027</b>.</li>
-            <li>De server is open binnen de openingstijden die de organisatie bekendmaakt.</li>
-            <li>Meedoen is gratis. Er zijn geen prijzen of vergoedingen verbonden aan meedoen, tenzij de organisatie dat apart aankondigt.</li>
-          </ul>
-
-          <h4><span>2</span>Wie kan meedoen</h4>
-          <ul>
-            <li>Je bent <b>minimaal 13 jaar</b> oud.</li>
-            <li>Ben je jonger dan 16 jaar, dan heb je <b>toestemming van een ouder of verzorger</b> nodig om je aan te melden, mee te doen en in streams en opnames te verschijnen. De organisatie kan vragen om die toestemming te laten zien.</li>
-            <li>Je speelt op Minecraft Java Edition met een eigen, geldig account.</li>
-            <li>Je hebt een <b>verstaanbare microfoon</b>. Een camera is niet verplicht, maar wel fijn.</li>
-            <li>Je meldt je aan via het formulier op de website en logt daarvoor in met Twitch. De gegevens die je invult, moeten kloppen.</li>
-            <li>Een aanmelding geeft geen garantie op een plek. De organisatie kiest wie er meedoet, met maximaal 60 creators.</li>
-            <li>Ben je gekozen, dan doe je mee aan een korte introductiecall voordat het event begint.</li>
-          </ul>
-
-          <h4><span>3</span>Spelregels</h4>
-          <ol>
-            <li>Vertel nooit aan iemand of je corrupted bent. Staff kijkt mee op Twitch en controleert hierop.</li>
-            <li>Alleen PvP met zwaarden.</li>
-            <li>Geen spawners of automatische farms. Alleen zombie-farms zijn toegestaan.</li>
-            <li>Houd je aan de itemlimieten hieronder.</li>
-            <li>Geen hacked clients, x-ray of andere oneerlijke mods.</li>
-            <li>Behandel iedereen met respect. Discriminatie, bedreigen, intimideren en pesten zijn verboden, in de server, op Discord en op stream.</li>
-            <li>Bij een conflict word je die dag uit de server gehaald en volgt de dag erna een gesprek. Wordt het niet opgelost, dan lig je uit de server.</li>
-          </ol>
-
-          <h4><span>4</span>Stemmen</h4>
-          <ul>
-            <li>Vanaf dag 18 (woensdag 24 februari 2027) wordt er elke dag gestemd. Bij elke stemming gaat er één creator uit.</li>
-            <li>Ga je dood, dan verlies je je eerstvolgende stem. Je speelt wel gewoon verder.</li>
-            <li>Ben je niet online tijdens een stemming, dan telt je laatste stem voor de volgende stemming.</li>
-            <li>Word je eruit gestemd, dan lig je eruit. Er is geen weg terug.</li>
-          </ul>
-
-          <h4><span>5</span>Itemlimieten</h4>
-          <table class="aan-limieten">
-            <tr><td>Elytra</td><td>Uitgeschakeld</td></tr>
-            <tr><td>Tridents</td><td>Uitgeschakeld</td></tr>
-            <tr><td>End crystals</td><td>Uitgeschakeld</td></tr>
-            <tr><td>Ender pearls</td><td>Maximaal 5</td></tr>
-            <tr><td>Golden apples</td><td>Maximaal 20</td></tr>
-            <tr><td>Villagers</td><td>Uitgeschakeld</td></tr>
-          </table>
-
-          <h4><span>6</span>Streams, opnames en content</h4>
-          <ul>
-            <li>Creator Corrupt wordt gestreamd en opgenomen. Door mee te doen geef je toestemming dat je <b>gameplay, stem, Minecraft-naam, skin en kanaalnaam</b> te zien en te horen zijn in streams, clips, overlays en posts van de organisatie en van andere deelnemers.</li>
-            <li>Streams en opnames van het event kunnen ook na het event online blijven staan.</li>
-            <li>Wil je niet meer in nieuwe posts van de organisatie te zien zijn, laat het dan weten. Wat al gepubliceerd is, vooral door andere deelnemers, kan niet altijd worden weggehaald.</li>
-            <li>Je mag zelf streamen en content maken over het event, zolang je daarmee geen rollen, uitslagen of geheime onderdelen van het event verklapt voordat die officieel bekend zijn.</li>
-            <li>Je houdt je aan de regels van het platform waarop je streamt, zoals de richtlijnen van Twitch, YouTube of TikTok. Wat je op je eigen kanaal zegt of laat zien, is je eigen verantwoordelijkheid.</li>
-          </ul>
-
-          <h4><span>7</span>Organisatie en beslissingen</h4>
-          <ul>
-            <li>De organisatie en de staff beslissen over overtredingen. Die beslissingen zijn definitief.</li>
-            <li>Wie zich niet aan de regels houdt, kan op elk moment van het event worden uitgesloten.</li>
-            <li>Je mag zelf altijd stoppen met meedoen. Laat het de organisatie dan even weten.</li>
-            <li>De organisatie mag regels, itemlimieten, events en planning aanpassen als dat nodig is. Belangrijke wijzigingen delen we op tijd via Discord en de website.</li>
-          </ul>
-
-          <h4><span>8</span>Aansprakelijkheid</h4>
-          <ul>
-            <li>Meedoen is op eigen risico. De organisatie is niet aansprakelijk voor verlies van items, builds of voortgang, bijvoorbeeld door bugs, crashes of storingen van de server. Dit geldt niet als de schade komt door opzet of grove nalatigheid van de organisatie.</li>
-            <li>De organisatie doet haar best om de server online te houden binnen de openingstijden, maar kan dit niet garanderen.</li>
-            <li>Creator Corrupt is geen officieel Minecraft-product en is niet goedgekeurd door of verbonden aan Mojang of Microsoft. Op de server gelden ook de Minecraft-gebruiksvoorwaarden (EULA).</li>
-          </ul>
-
-          <h4><span>9</span>Privacy</h4>
-          <ul>
-            <li><b>Wie is verantwoordelijk?</b> De organisatie (Jade en Bintje). Vragen over je gegevens stuur je naar <b>jadetwitch@hotmail.com</b> of via Discord aan Jade of Bintje.</li>
-            <li><b>Welke gegevens?</b> Bij je aanmelding: je naam, je Twitch-account (naam en profielfoto, via inloggen met Twitch), Minecraft-naam, Discord-naam, e-mailadres, de link naar je kanaal en je socials, of je een microfoon en camera hebt en of je ook meedoet aan een andere SMP. Daarnaast wat je zelf op de website of in onze Discord doet, zoals je gekozen spot, je afspraak voor de introductiecall, je opmerkingen en je notities in het logboek.</li>
-            <li><b>Waarvoor?</b> Alleen om deelnemers te kiezen, contact met je op te nemen en het event te organiseren en te spelen. We verwerken je gegevens omdat dat nodig is om je te laten meedoen. We verkopen je gegevens niet.</li>
-            <li><b>Wie ziet ze?</b> Alleen de organisatie en de staff. Doe je mee, dan zetten we je naam, Minecraft-naam, skin en kanaal op de deelnemerspagina en in de lobby. Je e-mailadres is nooit openbaar.</li>
-            <li><b>Welke diensten gebruiken we?</b> Supabase (opslag, op servers in de Europese Unie), Vercel (de website), Twitch (inloggen) en Discord (meldingen voor de staff in een besloten kanaal). Kijk je een video op de website, dan laadt YouTube die video. Sommige van deze bedrijven zitten in de Verenigde Staten en werken met de afspraken die de Europese Unie daarvoor verplicht stelt.</li>
-            <li><b>Hoe lang?</b> Uiterlijk <b>30 maart 2027</b> verwijderen we je aanmeldgegevens, ook als je niet gekozen bent. Streams en opnames vallen hier niet onder (zie hoofdstuk 6).</li>
-            <li><b>Jouw rechten.</b> Je mag je gegevens inzien, laten aanpassen of laten verwijderen, en bezwaar maken. Stuur daarvoor een mail of een bericht. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</li>
-          </ul>
-
-          <p class="aan-regels-akkoord"><b>Akkoord.</b> Door het vinkje “Ik heb de regels en voorwaarden gelezen en ga akkoord” aan te zetten op het aanmeldformulier, verklaar je dat je dit document hebt gelezen en dat je je eraan houdt. Ben je jonger dan 16 jaar, dan verklaar je ook dat je ouder of verzorger toestemming heeft gegeven.</p>
-            <p class="aan-regels-eind">Einde van de regels &middot; versie 23 december 2026</p>
+          <div class="aan-regels" tabindex="0" aria-label="Voorwaarden en privacy, scrollbaar">
+            <p class="intro">Dit document geldt voor iedereen die zich aanmeldt voor of meedoet aan Creator Corrupt. Creator Corrupt wordt georganiseerd door Jade (jadeheree) en Bintje (bintje__), hierna “de organisatie”. Hierin staat wat je met de organisatie afspreekt en wat we met je gegevens doen. De spelregels staan in een apart document.</p>
+            <h4><span>1</span>Wie kan meedoen</h4>
+            <ul>
+              <li>Je bent <b>minimaal 13 jaar</b> oud.</li>
+              <li>Ben je jonger dan 16 jaar, dan heb je <b>toestemming van een ouder of verzorger</b> nodig om je aan te melden, mee te doen en in streams en opnames te verschijnen. De organisatie kan vragen om die toestemming te laten zien.</li>
+              <li>De gegevens die je bij je aanmelding invult, moeten kloppen.</li>
+            </ul>
+            <h4><span>2</span>Streams, opnames en content</h4>
+            <ul>
+              <li>Creator Corrupt wordt gestreamd en opgenomen. Door mee te doen geef je toestemming dat je <b>gameplay, stem, Minecraft-naam, skin en kanaalnaam</b> te zien en te horen zijn in streams, clips, overlays en posts van de organisatie en van andere deelnemers.</li>
+              <li>Streams en opnames van het event kunnen ook na het event online blijven staan.</li>
+              <li>Wil je niet meer in nieuwe posts van de organisatie te zien zijn, laat het dan weten. Wat al gepubliceerd is, vooral door andere deelnemers, kan niet altijd worden weggehaald.</li>
+              <li>Je houdt je aan de regels van het platform waarop je streamt, zoals de richtlijnen van Twitch, YouTube of TikTok. Wat je op je eigen kanaal zegt of laat zien, is je eigen verantwoordelijkheid.</li>
+            </ul>
+            <h4><span>3</span>Organisatie en wijzigingen</h4>
+            <ul>
+              <li>Meedoen is gratis. Er zijn geen prijzen of vergoedingen verbonden aan meedoen, tenzij de organisatie dat apart aankondigt.</li>
+              <li>Je mag zelf altijd stoppen met meedoen. Laat het de organisatie dan even weten.</li>
+              <li>De organisatie mag deze voorwaarden, de spelregels en de planning aanpassen als dat nodig is. Belangrijke wijzigingen delen we op tijd via Discord en de website.</li>
+            </ul>
+            <h4><span>4</span>Aansprakelijkheid</h4>
+            <ul>
+              <li>Meedoen is op eigen risico. De organisatie is niet aansprakelijk voor verlies van items, builds of voortgang, bijvoorbeeld door bugs, crashes of storingen van de server. Dit geldt niet als de schade komt door opzet of grove nalatigheid van de organisatie.</li>
+              <li>De organisatie doet haar best om de server online te houden binnen de openingstijden, maar kan dit niet garanderen.</li>
+              <li>Creator Corrupt is geen officieel Minecraft-product en is niet goedgekeurd door of verbonden aan Mojang of Microsoft. Op de server gelden ook de Minecraft-gebruiksvoorwaarden (EULA).</li>
+            </ul>
+            <h4><span>5</span>Privacy</h4>
+            <ul>
+              <li><b>Wie is verantwoordelijk?</b> De organisatie (Jade en Bintje). Vragen over je gegevens stuur je naar <b>jadetwitch@hotmail.com</b> of via Discord aan Jade of Bintje.</li>
+              <li><b>Welke gegevens?</b> Bij je aanmelding: je naam, je Twitch-account (naam en profielfoto, via inloggen met Twitch), Minecraft-naam, Discord-naam, e-mailadres, de link naar je kanaal en je socials, of je een microfoon en camera hebt en of je ook meedoet aan een andere SMP. Daarnaast wat je zelf op de website of in onze Discord doet, zoals je gekozen spot, je afspraak voor de introductiecall, je opmerkingen en je notities in het logboek.</li>
+              <li><b>Waarvoor?</b> Alleen om deelnemers te kiezen, contact met je op te nemen en het event te organiseren en te spelen. We verwerken je gegevens omdat dat nodig is om je te laten meedoen. We verkopen je gegevens niet.</li>
+              <li><b>Wie ziet ze?</b> Alleen de organisatie en de staff. Doe je mee, dan zetten we je naam, Minecraft-naam, skin en kanaal op de deelnemerspagina en in de lobby. Je e-mailadres is nooit openbaar.</li>
+              <li><b>Welke diensten gebruiken we?</b> Supabase (opslag, op servers in de Europese Unie), Vercel (de website), Twitch (inloggen) en Discord (meldingen voor de staff in een besloten kanaal). Kijk je een video op de website, dan laadt YouTube die video. Sommige van deze bedrijven zitten in de Verenigde Staten en werken met de afspraken die de Europese Unie daarvoor verplicht stelt.</li>
+              <li><b>Hoe lang?</b> Uiterlijk <b>30 maart 2027</b> verwijderen we je aanmeldgegevens, ook als je niet gekozen bent. Streams en opnames vallen hier niet onder (zie hoofdstuk 2).</li>
+              <li><b>Jouw rechten.</b> Je mag je gegevens inzien, laten aanpassen of laten verwijderen, en bezwaar maken. Stuur daarvoor een mail of een bericht. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</li>
+            </ul>
+            <p class="aan-regels-akkoord"><b>Akkoord.</b> Door het vinkje “Ik heb de voorwaarden en privacy gelezen en ga akkoord” aan te zetten op het aanmeldformulier, verklaar je dat je dit document hebt gelezen en ermee akkoord gaat. Ben je jonger dan 16 jaar, dan verklaar je ook dat je ouder of verzorger toestemming heeft gegeven.</p>
+            <p class="aan-regels-eind">Einde van voorwaarden en privacy &middot; versie 23 december 2026</p>
           </div>
-          <p class="aan-small" id="regels-hint">Scroll door de regels. Daarna kun je akkoord geven.</p>
+          <p class="aan-small regels-hint">Scroll tot het einde. Daarna kun je akkoord geven.</p>
+          <label class="check aan-akkoord"><input type="checkbox" name="voorwaarden" value="akkoord" required disabled><span>Ik heb de voorwaarden en privacy gelezen en ga akkoord</span></label>
         </section>
+        <section class="aan-regels-wrap" data-doc="spelregels" aria-labelledby="regels-t-spelregels">
+          <div class="aan-regels-head">
+            <h4 id="regels-t-spelregels"><span class="aan-doc-nr">2</span>Spelregels</h4>
+            <span class="aan-doc-links"><a href="spelregels.pdf?v=20261223" target="_blank" rel="noopener">Bekijken</a><a href="spelregels.pdf?v=20261223" download="Creator Corrupt - Spelregels.pdf">Download</a></span>
+          </div>
+          <ol class="regel-status" aria-label="Status spelregels">
+            <li data-s="lezen">Lezen</li>
+            <li data-s="gelezen">Gelezen</li>
+            <li data-s="akkoord">Akkoord</li>
+          </ol>
+          <div class="aan-regels" tabindex="0" aria-label="Spelregels, scrollbaar">
+            <p class="intro">Dit document geldt voor iedereen die meedoet aan Creator Corrupt. Hierin staat hoe het event werkt en aan welke regels je je in de game houdt. De voorwaarden en de privacy staan in een apart document.</p>
+            <h4><span>1</span>Het event</h4>
+            <ul>
+              <li>Creator Corrupt is een Minecraft-event op <b>Minecraft Java Edition</b> van <b>zondag 7 tot en met zondag 28 februari 2027</b>.</li>
+              <li>De server is open binnen de openingstijden die de organisatie bekendmaakt.</li>
+            </ul>
+            <h4><span>2</span>Meedoen</h4>
+            <ul>
+              <li>Je speelt op Minecraft Java Edition met een eigen, geldig account.</li>
+              <li>Je hebt een <b>verstaanbare microfoon</b>. Een camera is niet verplicht, maar wel fijn.</li>
+              <li>Je meldt je aan via het formulier op de website en logt daarvoor in met Twitch.</li>
+              <li>Een aanmelding geeft geen garantie op een plek. De organisatie kiest wie er meedoet, met maximaal 60 creators.</li>
+              <li>Ben je gekozen, dan doe je mee aan een korte introductiecall voordat het event begint.</li>
+            </ul>
+            <h4><span>3</span>Spelregels</h4>
+            <ol>
+              <li>Vertel nooit aan iemand of je corrupted bent. Staff kijkt mee op Twitch en controleert hierop.</li>
+              <li>Alleen PvP met zwaarden.</li>
+              <li>Geen spawners of automatische farms. Alleen zombie-farms zijn toegestaan.</li>
+              <li>Houd je aan de itemlimieten hieronder.</li>
+              <li>Geen hacked clients, x-ray of andere oneerlijke mods.</li>
+              <li>Behandel iedereen met respect. Discriminatie, bedreigen, intimideren en pesten zijn verboden, in de server, op Discord en op stream.</li>
+              <li>Bij een conflict word je die dag uit de server gehaald en volgt de dag erna een gesprek. Wordt het niet opgelost, dan lig je uit de server.</li>
+            </ol>
+            <h4><span>4</span>Stemmen</h4>
+            <ul>
+              <li>Vanaf dag 18 (woensdag 24 februari 2027) wordt er elke dag gestemd. Bij elke stemming gaat er één creator uit.</li>
+              <li>Ga je dood, dan verlies je je eerstvolgende stem. Je speelt wel gewoon verder.</li>
+              <li>Ben je niet online tijdens een stemming, dan telt je laatste stem voor de volgende stemming.</li>
+              <li>Word je eruit gestemd, dan lig je eruit. Er is geen weg terug.</li>
+            </ul>
+            <h4><span>5</span>Itemlimieten</h4>
+            <table class="aan-limieten">
+              <tr><td>Elytra</td><td>Uitgeschakeld</td></tr>
+              <tr><td>Tridents</td><td>Uitgeschakeld</td></tr>
+              <tr><td>End crystals</td><td>Uitgeschakeld</td></tr>
+              <tr><td>Ender pearls</td><td>Maximaal 5</td></tr>
+              <tr><td>Golden apples</td><td>Maximaal 20</td></tr>
+              <tr><td>Villagers</td><td>Uitgeschakeld</td></tr>
+            </table>
+            <h4><span>6</span>Streamen en content</h4>
+            <ul>
+              <li>Je mag zelf streamen en content maken over het event, zolang je daarmee geen rollen, uitslagen of geheime onderdelen van het event verklapt voordat die officieel bekend zijn.</li>
+            </ul>
+            <h4><span>7</span>Overtredingen</h4>
+            <ul>
+              <li>De organisatie en de staff beslissen over overtredingen. Die beslissingen zijn definitief.</li>
+              <li>Wie zich niet aan de spelregels houdt, kan op elk moment van het event worden uitgesloten.</li>
+              <li>De organisatie mag spelregels, itemlimieten, events en planning aanpassen als dat nodig is. Belangrijke wijzigingen delen we op tijd via Discord en de website.</li>
+            </ul>
+            <p class="aan-regels-akkoord"><b>Akkoord.</b> Door het vinkje “Ik heb de spelregels gelezen en houd me eraan” aan te zetten op het aanmeldformulier, verklaar je dat je dit document hebt gelezen en dat je je aan de spelregels houdt.</p>
+            <p class="aan-regels-eind">Einde van spelregels &middot; versie 23 december 2026</p>
+          </div>
+          <p class="aan-small regels-hint">Scroll tot het einde. Daarna kun je akkoord geven.</p>
+          <label class="check aan-akkoord"><input type="checkbox" name="spelregels" value="akkoord" required disabled><span>Ik heb de spelregels gelezen en houd me eraan</span></label>
+        </section>
+        <!-- REGELS:END -->
 
         <fieldset class="checks">
           <label class="check"><input type="checkbox" name="microfoon" value="ja" required><span>Ik heb een verstaanbare microfoon</span></label>
           <label class="check"><input type="checkbox" name="camera" value="ja"><span>Ik heb een camera <small>(niet verplicht)</small></span></label>
           <label class="check"><input type="checkbox" name="andere_smp" value="ja" data-smp><span>Ik doe ook mee aan een andere SMP</span></label>
           <label class="field aan-smp" hidden><span>Welke SMP?</span><input type="text" name="andere_smp_naam" maxlength="100" autocomplete="off" placeholder="Naam van de SMP"></label>
-          <label class="check aan-akkoord"><input type="checkbox" name="regels" value="akkoord" required disabled><span>Ik heb de regels en voorwaarden hierboven gelezen en ga akkoord</span></label>
         </fieldset>
 
         <p class="form-msg" role="status" hidden></p>
@@ -380,6 +401,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="deelnemers.js?v=20261211-9"></script>
 <script src="script.js?v=20261215-2"></script>
-<script src="aanmelden.js?v=20261211-11"></script>
+<script src="aanmelden.js?v=20261223-1"></script>
 </body>
 </html>

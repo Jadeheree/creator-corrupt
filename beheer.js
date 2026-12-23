@@ -173,7 +173,8 @@
       }
       rij('Microfoon / camera', (r.microfoon ? 'Ja' : 'Nee') + ' / ' + (r.camera ? 'Ja' : 'Nee'));
       rij('Andere SMP', r.andere_smp ? 'Ja: ' + (r.andere_smp_naam || '') : 'Nee');
-      rij('Regels', r.voorwaarden_akkoord ? 'Akkoord (versie ' + (r.voorwaarden_versie || '?') + ')' : 'Niet akkoord');
+      rij('Voorwaarden en privacy', r.voorwaarden_akkoord ? 'Akkoord (versie ' + (r.voorwaarden_versie || '?') + ')' : 'Niet akkoord');
+      rij('Spelregels', r.spelregels_akkoord ? 'Akkoord' : 'Nog niet apart akkoord (oude aanmelding)');
       if (mag('spots')) rij('Spot', spotVan(r) || 'Nog niet gekozen');
       if (mag('afspraken')) rij('Introductiecall', afspraakVan(r) || (r.status === 'geaccepteerd' ? 'Nog niet ingepland' : '–'));
       kaart.append(kop, dl);
@@ -704,7 +705,7 @@
 
   // CSV downloaden (met bescherming tegen formules in Excel)
   $('adm-csv').addEventListener('click', () => {
-    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'socials', 'microfoon', 'camera', 'andere_smp', 'andere_smp_naam', 'voorwaarden_versie'];
+    const cols = ['aangemaakt_op', 'status', 'naam', 'twitch', 'spot', 'minecraft', 'discord', 'email', 'kanaal', 'socials', 'microfoon', 'camera', 'andere_smp', 'andere_smp_naam', 'voorwaarden_akkoord', 'spelregels_akkoord', 'voorwaarden_versie'];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = [cols.join(';'), ...rows.map(r => cols.map(c => cell(c === 'spot' ? spotVan(r) : c === 'socials' ? (r.socials || []).map(s => s.platform + ': ' + s.url).join(' | ') : r[c])).join(';'))].join('\r\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
