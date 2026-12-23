@@ -106,7 +106,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @media(prefers-reduced-motion:reduce){.hero-logo img,.logo-shadow{animation:none}}
 .hero h1{font-size:clamp(2.3rem,6.4vw,4.6rem);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1;max-width:14ch;margin:0 auto 22px;
   text-shadow:0 0 28px rgba(139,77,255,.55),0 3px 0 #000}
-.lead{font-size:1.2rem;color:var(--text);max-width:58ch;margin:0 auto 32px;text-shadow:0 1px 2px #000}
+.lead{font-size:1.2rem;color:var(--text);max-width:68ch;margin:0 auto 32px;text-shadow:0 1px 2px #000}
 .lead strong{color:var(--purple-300)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 
