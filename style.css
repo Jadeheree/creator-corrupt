@@ -654,6 +654,8 @@ footer.foot{padding-bottom:84px}
 .adm-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;margin-top:0}.adm-stats li{border-bottom:1px solid var(--line)}
 
 /* Regels: waarschuwing en status */
+.aan-deadline{display:inline-flex;align-items:flex-start;line-height:1.5;gap:8px;margin-top:14px;padding:8px 14px;border:1px solid #e0b341;background:rgba(224,179,65,.1);border-radius:8px;color:#f3e3b0;font-weight:600}
+.aan-deadline strong{color:#ffd76a}
 .aan-let-op{border:2px solid #e0b341;background:rgba(224,179,65,.1);border-radius:8px;padding:12px 14px;margin:0 0 12px}
 .aan-let-op strong{display:block;color:#f2c94c;font-size:1.05rem;text-transform:uppercase;letter-spacing:.02em}
 .aan-let-op p{margin:6px 0 0;color:var(--ink)}
